@@ -30,6 +30,8 @@ npm.cmd run dev
 
 ## 업무 문서
 
+개발을 시작하기 전에 [브랜치 및 협업 규칙](AGENTS.md)을 확인하세요. 새 기능은 최신 `develop`에서 `feature/<작업명>`으로 분기합니다.
+
 - [무료 운영 예상치와 측정 방법](docs/capacity.md)
 - [제품 범위와 요구사항 추적](docs/product.md)
 - [기술 결정 · 데이터 · API 명세](docs/architecture.md)
