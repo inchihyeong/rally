@@ -30,6 +30,8 @@ npm.cmd run dev
 
 ## 업무 문서
 
+개발을 시작하기 전에 [Git 컨벤션](docs/GIT_CONVENTION.md)과 [작업 지침](AGENTS.md)을 확인하세요. 새 기능은 최신 `develop`에서 `feature/<작업명>`으로 분기합니다.
+
 - [무료 운영 예상치와 측정 방법](docs/capacity.md)
 - [제품 범위와 요구사항 추적](docs/product.md)
 - [기술 결정 · 데이터 · API 명세](docs/architecture.md)
@@ -37,4 +39,3 @@ npm.cmd run dev
 - [시험 결과와 4주 파일럿 운영표](docs/qa.md)
 
 React와 TypeScript, Vite, 자체 CSS 및 서비스 워커를 사용합니다. 운영 환경은 Supabase와 Cloudflare Pages를 기준으로 구성했습니다. 개발 서버는 Express와 PGlite로 동일한 SQL을 실행합니다. 실제 호스팅과 실기기 검증은 별도입니다.
-
