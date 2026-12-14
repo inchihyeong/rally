@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="230" viewBox="0 0 680 230">
+<defs>
+<linearGradient id="court" x2=".85" y2=".6"><stop stop-color="#2451dd"/><stop offset="1" stop-color="#4c94ff"/></linearGradient>
+<linearGradient id="fade"><stop stop-color="#2356ed"/><stop offset=".46" stop-color="#215cf3" stop-opacity=".94"/><stop offset="1" stop-color="#2765ff" stop-opacity="0"/></linearGradient>
+<radialGradient id="felt" cx=".31" cy=".22" r=".81"><stop stop-color="#fbff9d"/><stop offset=".45" stop-color="#e2ff44"/><stop offset=".8" stop-color="#c4ed1b"/><stop offset="1" stop-color="#90bd0b"/></radialGradient>
+<filter id="noise"><feTurbulence baseFrequency=".58" numOctaves="3" stitchTiles="stitch"/></filter>
+<clipPath id="ball"><circle r="55"/></clipPath>
+<filter id="blur" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
+<pattern id="mesh" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="skewY(-17)"><path d="M0 8V0H8" fill="none" stroke="#c3edff" stroke-width="1.4"/></pattern>
+</defs>
+<path fill="url(#court)" d="M0 0H680V230H0Z"/>
+<path fill="#1250db" d="M190 230L680 60V230Z"/>
+<path fill="#3880f8" d="M356 230L680 119V230Z"/>
+<path stroke="#e4f6ff" stroke-width="5" opacity=".75" fill="none" d="M190 230L680 60M356 230L680 119M443 144L675 241M585 94L690 134"/>
+<path stroke="#abe1ff" stroke-width="3" opacity=".6" fill="none" d="M270 146L707 7M332 -6L548 61"/>
+<path fill="url(#mesh)" d="M381 90L680 -3V60L381 155Z" opacity=".83"/>
+<path stroke="#fff" stroke-width="6" d="M378 90L685 -5" opacity=".9"/>
+<path fill="#fff" filter="url(#noise)" opacity=".15" d="M0 0H680V230H0Z"/>
+<path fill="url(#fade)" d="M0 0H680V230H0Z"/>
+<ellipse cx="541" cy="192" rx="66" ry="11" transform="rotate(-9 541 192)" fill="#082ea7" opacity=".63" filter="url(#blur)"/>
+<g transform="translate(543 109) rotate(-29)">
+<circle r="55" fill="url(#felt)"/>
+<g clip-path="url(#ball)">
+<path id="curve" d="M-55 -32C-4 -44 -7 41 -57 28M58 -33C6 -45 8 40 56 30" stroke="#8ca91e" opacity=".55" stroke-width="7" fill="none"/>
+<use href="#curve" stroke="white"/>
+<path d="M-55 -32C-4 -44 -7 41 -57 28M58 -33C6 -45 8 40 56 30" stroke="#ffffed" stroke-width="5" fill="none"/>
+<rect x="-56" y="-56" width="112" height="112" filter="url(#noise)" opacity=".46" style="mix-blend-mode:multiply"/>
+</g></g></svg>
