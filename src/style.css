@@ -550,25 +550,6 @@ em {
   color: #60708a;
   padding: 6px 9px;
 }
-.notice {
-  font-size: 15px;
-  gap: var(--space-2);
-  font-weight: 550;
-  padding: 16px 0;
-}
-.notice .grow {
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
-}
-.notice svg {
-  width: 16px;
-  fill: #d7e6ff;
-  transform: rotate(34deg);
-}
-.notice small {
-  font-size: 13px;
-}
 .pad > .spread:first-child {
   margin-bottom: 6px;
 }
@@ -822,7 +803,7 @@ summary {
       auto 180px;
     background-position:
       center,
-      right -43px center;
+      right -29px center;
   }
   .hero .line:first-child {
     font-size: 13px;
@@ -904,9 +885,177 @@ summary {
     gap: var(--space-4);
   }
   .inside h3 small {
-    display: none;
+    display: block;
+    margin-top: 2px;
   }
   .spread {
     gap: 5px;
+  }
+}
+.myProfile {
+  max-width: 580px;
+  margin: auto;
+  display: grid;
+  gap: 16px;
+}
+.myProfile > button {
+  min-height: 44px;
+  background: var(--canvas);
+  border-radius: var(--radius-control);
+}
+.myProfile p {
+  margin: 0;
+}
+.filters {
+  display: flex;
+  gap: 6px;
+  margin: 16px 0 4px;
+}
+.filters button {
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 0 14px;
+  min-height: 44px;
+  font-size: 14px;
+}
+.filters [aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+em[data-vote="참석"] {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+em[data-vote="늦게 참석"] {
+  background: var(--late-soft);
+  color: var(--late);
+}
+em[data-vote="미응답"] {
+  background: #fff4d7;
+  color: #875300;
+}
+.title .line,
+h1 {
+  min-width: 0;
+}
+.title h1 button {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+@media (max-width: 800px) {
+  nav {
+    box-shadow: 0 -6px 22px #14213b09;
+  }
+  nav button.on {
+    font-weight: 800;
+  }
+  nav button.on:after {
+    display: block;
+    top: 0;
+    left: 32%;
+    right: 32%;
+  }
+  .top {
+    gap: 12px;
+    height: 56px;
+  }
+  .account button,
+  .title button,
+  .pad > .spread button,
+  .inside button,
+  .actions button,
+  dialog button,
+  .myProfile button {
+    min-height: 44px;
+  }
+  .account button,
+  .title .muted,
+  .hero .share,
+  dialog button[aria-label="닫기"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .hero .share {
+    top: 6px;
+    right: 8px;
+  }
+  .title {
+    margin: 12px 0 16px;
+  }
+  .title .line {
+    gap: 0;
+  }
+  main.wrap {
+    padding-bottom: calc(94px + env(safe-area-inset-bottom));
+  }
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+  dialog {
+    position: fixed;
+    width: 100%;
+    max-width: 630px;
+    max-height: 92dvh;
+    margin: auto auto 0;
+    border-radius: 24px 24px 0 0;
+    overscroll-behavior: contain;
+  }
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+  dialog article {
+    padding: 0 18px calc(24px + env(safe-area-inset-bottom));
+  }
+  dialog article > .spread:first-child {
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 2;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .toast {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+  .calendar button {
+    height: 38px;
+    width: min(38px, 10vw);
+  }
+  .row:last-child {
+    padding-bottom: 8px;
+  }
+  .poll .spread {
+    flex-wrap: wrap;
+  }
+  .poll h3 {
+    font-size: 18px;
+  }
+  .hero h2 {
+    max-width: 62%;
+  }
+}
+@media (max-width: 370px) {
+  .pad,
+  .inside {
+    padding: 15px;
+  }
+  .filters button {
+    padding: 0 10px;
+  }
+  .legend {
+    flex-wrap: wrap;
+  }
+  .title h1 {
+    font-size: 17px;
+  }
+  .pair {
+    flex-wrap: wrap;
+  }
+  .pair > * {
+    min-width: 110px;
   }
 }
