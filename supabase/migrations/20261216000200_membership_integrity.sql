@@ -48,5 +48,29 @@ revoke all on function rally.revoke_participation() from public, anon, authentic
 create trigger revoke_participation after update or delete on rally.members
   for each row execute function rally.revoke_participation();
 
+-- A transfer may demote the old owner before promoting the new one in the same transaction.
+create function rally.require_owner() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare target uuid;
+begin
+  if tg_table_name = 'clubs' then
+    target := new.id;
+  else
+    if old.role <> 'owner' then return null; end if;
+    target := old.club_id;
+  end if;
+  if exists (select from rally.clubs where id = target)
+     and not exists (select from rally.members where club_id = target and role = 'owner' and status = 'active') then
+    raise exception 'club requires an active owner' using errcode = '23514';
+  end if;
+  return null;
+end $$;
+alter function rally.require_owner() owner to rally_membership_guard;
+revoke all on function rally.require_owner() from public, anon, authenticated, service_role;
+create constraint trigger require_initial_owner after insert on rally.clubs
+  deferrable initially deferred for each row execute function rally.require_owner();
+create constraint trigger require_successor after update or delete on rally.members
+  deferrable initially deferred for each row execute function rally.require_owner();
+
 revoke create on schema rally from rally_membership_guard;
 revoke rally_membership_guard from current_user;
