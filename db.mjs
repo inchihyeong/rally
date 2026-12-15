@@ -7,8 +7,8 @@ export async function open(path) {
     await db.exec(
       `create role authenticated;create role anon;create role service_role;create schema auth;create table auth.users(id uuid primary key default gen_random_uuid());create function auth.uid() returns uuid language sql as $$select current_setting('rally.user_id',true)::uuid$$;`,
     );
-    for (const file of fs.readdirSync("supabase/migrations").sort())
-      await db.exec(fs.readFileSync("supabase/migrations/" + file, "utf8"));
+    for (const file of fs.readdirSync("supabase/demo").sort())
+      await db.exec(fs.readFileSync("supabase/demo/" + file, "utf8"));
     await db.exec(`insert into auth.users values('${owner}');insert into auth.users select gen_random_uuid() from generate_series(1,49);
  insert into rally.profiles select id,case when id='${owner}' then '김민준' else substr('이박김최정강윤한장오',1+(n%10)::int,1)|| (array['지훈','서연','도윤','민지','현우','예린','준서','나영','지수','수현','하늘'])[1+(n%11)::int] end from (select id,row_number() over() n from auth.users) t;
  insert into rally.clubs(name,place,about) values('한강 배구 동호회','한강 실내체육관','매주 화·금·일 함께 운동해요.');
