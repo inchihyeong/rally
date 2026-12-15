@@ -365,14 +365,29 @@ main {
   --bd: #c9dcff;
 }
 .c1 {
-  --fg: var(--danger);
-  --bg: var(--danger-soft);
-  --bd: #ffdbdc;
+  --fg: var(--late);
+  --bg: var(--late-soft);
+  --bd: #ffd6a5;
 }
-.c2 {
-  --fg: var(--pending);
-  --bg: var(--pending-soft);
-  --bd: #e2e7ef;
+.poll .choices,
+.guide .choices {
+  margin-bottom: 0;
+}
+.voteHint {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--gray);
+  text-align: center;
+  word-break: keep-all;
+  margin: 4px 0 8px;
+}
+.voteHint button {
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .choice:enabled:hover {
   color: var(--fg);
@@ -414,11 +429,11 @@ main {
 }
 .bar div:nth-child(2),
 .legend span:nth-child(2):before {
-  background: var(--danger);
+  background: var(--late);
 }
 .bar div:nth-child(3),
 .legend span:nth-child(3):before {
-  background: var(--pending);
+  background: var(--unanswered);
 }
 .legend {
   gap: var(--space-6);

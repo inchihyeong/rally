@@ -398,23 +398,37 @@ function App() {
             value={mine}
             disabled={closed || busy}
             onChange={(answer) =>
-              run("vote", { id: e.id, answer }, answer + "으로 투표했어요")
+              run(
+                "vote",
+                { id: e.id, answer },
+                answer === "cancel"
+                  ? "참석을 취소했어요"
+                  : answer + "으로 투표했어요",
+              )
             }
           />
           <div className="spread">
             <b>
-              투표 현황 <span className="blue">{total}</span>
-              <span className="muted"> / {active.length}명</span>
+              참석 예정 <span className="blue">{total}</span>
+              <span className="muted">
+                {" "}
+                명{e.cap ? ` / 정원 ${e.cap}명` : ""}
+              </span>
             </b>
             <button className="muted" onClick={() => open("투표 현황", e.id)}>
               상세 보기
               <ChevronRight />
             </button>
           </div>
-          <VoteBar counts={counts} />
+          <VoteBar closed={closed} counts={counts} />
         </div>
       </section>
     );
+  }
+  function voteLabel(e: any) {
+    return e.cancelled
+      ? "취소"
+      : e.votes[me] || (e.deadline > now ? "미응답" : "불참 간주");
   }
   function rows(list: any[]) {
     return list.length ? (
@@ -432,13 +446,9 @@ function App() {
           </span>
           <small className="people">
             <Users />
-            {e.counts[0]}명
+            {e.counts[0] + e.counts[1]}명
           </small>
-          <em>
-            {e.cancelled
-              ? "취소"
-              : e.votes[me] || (e.deadline > now ? "미투표" : "마감")}
-          </em>
+          <em data-vote={voteLabel(e)}>{voteLabel(e)}</em>
           <ChevronRight />
         </button>
       ))
@@ -616,8 +626,12 @@ function App() {
           save(edit ? "edit" : "schedule", {
             ...p,
             id: id || null,
+            ...(edit
+              ? { deadline: p.deadline || p.start, lat: ev.lat, lng: ev.lng }
+              : {}),
             ...(!edit
               ? {
+                  before: p.before || "0",
                   days: week
                     .split("")
                     .flatMap((_, i) => (p["d" + i] ? [String(i)] : [])),
@@ -651,9 +665,10 @@ function App() {
             />
             <Field
               type="datetime-local"
-              label="투표 마감"
+              optional
+              label="조기 마감 (비우면 운동 시작 시각)"
               name="deadline"
-              v={ev.deadline.slice(0, 16)}
+              v={ev.deadline === ev.start_at ? "" : ev.deadline.slice(0, 16)}
             />
           </>
         ) : (
@@ -708,8 +723,9 @@ function App() {
               type="number"
               min="0"
               name="before"
-              label="시작 몇 분 전 투표를 마감할까요?"
-              v="60"
+              label="조기 마감 (시작 몇 분 전)"
+              optional
+              placeholder="기본값은 운동 시작 시각"
             />
           </>
         )}
@@ -924,11 +940,11 @@ function App() {
               {[...options, "미응답"].map((o, i) => (
                 <div key={o}>
                   <b>
-                    {o}{" "}
+                    {i === 2 && ev.deadline <= now ? "불참 간주" : o}{" "}
                     {ev.counts[i] ?? active.length - sum(ev.counts, (x) => x)}명
                   </b>
                   <p>
-                    {staff || !i
+                    {staff || i < 2
                       ? active
                           .filter((m) => (ev.votes[m.uid] || "미응답") === o)
                           .map((m) => m.name)

@@ -16,9 +16,9 @@ export async function open(path) {
  insert into rally.notices(club,title,body,pinned,created) select id,'정기 운동 코트 이용 안내','운동 시작 10분 전까지 2번 코트 앞에 모여 주세요.',true,now()-interval '1 day' from rally.clubs;
  insert into rally.notices(club,title,body,pinned,created) select id,'이번 달 회비 납부 안내','회비 탭에서 납부 내역을 확인해 주세요.',false,now()-interval '3 days' from rally.clubs;
  insert into rally.notices(club,title,body,pinned,created) select id,'신규 회원을 환영합니다!','무릎 보호대와 실내 운동화를 준비해 주세요.',false,now()-interval '5 days' from rally.clubs;
- insert into rally.rules(club,spec) select id,'{"repeat":"weekly","days":["2","5","0"],"title":"{요일} 정기 운동","time":"19:00","alarm":"12:00","before":60,"offset":0}'::jsonb||jsonb_build_object('date',(now() at time zone 'Asia/Seoul')::date,'place',place) from rally.clubs;
+ insert into rally.rules(club,spec) select id,'{"repeat":"weekly","days":["2","5","0"],"title":"{요일} 정기 운동","time":"19:00","alarm":"12:00","before":0,"offset":0}'::jsonb||jsonb_build_object('date',(now() at time zone 'Asia/Seoul')::date,'place',place) from rally.clubs;
  select rally.expand_schedule(id) from rally.clubs;
- insert into rally.votes select e.id,t.id,case when n<=24 then '참석' when n<=32 then '불참' else '미정' end from (select id from rally.events order by start_at limit 3) e,(select id,row_number() over() n from rally.profiles where id<>'${owner}') t where n<=36;
+ insert into rally.votes select e.id,t.id,case when n<=24 then '참석' else '늦게 참석' end from (select id from rally.events order by start_at limit 3) e,(select id,row_number() over() n from rally.profiles where id<>'${owner}') t where n<=29;
  `);
   }
   return db;

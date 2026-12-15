@@ -15,8 +15,8 @@ import { brand, options, VoteChoices, VoteBar } from "./ui";
 const palette = [
   ["blue", "참석 · 주요 행동"],
   ["lime", "강조"],
-  ["danger", "불참 · 오류"],
-  ["pending", "미정"],
+  ["danger", "오류"],
+  ["late", "늦게 참석"],
   ["ink", "본문"],
   ["gray", "보조 문구"],
   ["line", "구분선"],
@@ -28,8 +28,8 @@ function Guide() {
   const [answer, set] = useState(""),
     [closed, close] = useState(false),
     [title, rename] = useState("화요일 정기 배구");
-  const counts = [26, 8, 4, 11];
-  counts[answer ? options.indexOf(answer) : 3]++;
+  const counts = [26, 4, 19];
+  counts[answer ? options.indexOf(answer) : 2]++;
   return (
     <div className="guide" data-theme={social ? "social" : "volleyball"}>
       <header>
@@ -71,14 +71,18 @@ function Guide() {
                     ? "투표 종료"
                     : answer
                       ? answer + " 선택"
-                      : "내일 18:00 마감"}
+                      : "내일 19:00 마감"}
                 </small>
               </div>
-              <VoteChoices value={answer} disabled={closed} onChange={set} />
+              <VoteChoices
+                value={answer}
+                disabled={closed}
+                onChange={(a) => set(a === "cancel" ? "" : a)}
+              />
               <b>
-                투표 현황　<span className="blue">{50 - counts[3]}</span> / 50명
+                참석 예정　<span className="blue">{50 - counts[2]}</span>명
               </b>
-              <VoteBar counts={counts} />
+              <VoteBar closed={closed} counts={counts} />
             </div>
           </section>
           <section className="card pad">
