@@ -1,0 +1,27 @@
+:root {
+  --blue: #2054df;
+  --blue-hover: #163fb8;
+  --lime: #dbff58;
+  --ink: #14213b;
+  --gray: #596981;
+  --line: #dfe6f1;
+  --surface: #ffffff;
+  --canvas: #f4f7fc;
+  --danger: #be344b;
+  --pending: #52627b;
+  --blue-soft: #edf3ff;
+  --danger-soft: #fff1f3;
+  --pending-soft: #f0f3f8;
+  --unanswered: #e2e8f2;
+  --radius-control: 12px;
+  --radius-card: 20px;
+  --shadow-card: 0 6px 22px #1b386309, 0 1px 3px #19335905;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --body-size: 15px;
+  --heading-size: 20px;
+  --display-size: 32px;
+  --touch: 44px;
+}

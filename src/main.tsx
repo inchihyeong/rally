@@ -1,3 +1,4 @@
+import { brand, options, VoteChoices, VoteBar } from "./ui";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -9,7 +10,6 @@ import {
   MapPin,
   Check,
   X,
-  Minus,
   Users,
   Plus,
   Settings,
@@ -35,23 +35,12 @@ const short = (s: string) =>
   format = (s: string) => short(s) + " (" + day(s) + ") " + time(s);
 const money = (n: number) => n.toLocaleString("ko-KR") + "원",
   sum = (list: any[], fn: any) => list.reduce((a, x) => a + fn(x), 0);
-const options = ["참석", "불참", "미정"],
-  icons = [Check, X, Minus],
-  tabs = ["홈", "일정", "회원", "회비·회계", "공지사항"],
+const tabs = ["홈", "일정", "회원", "회비·회계", "공지사항"],
   navIcons = [House, CalendarDays, Users, Wallet, Megaphone];
 const params = new URLSearchParams(
   location.search || sessionStorage.getItem("rallyReturn") || "",
 );
 
-const brand = (
-  <strong className="brand">
-    <svg width="36" height="36" viewBox="0 0 40 40">
-      <path fill="#2863f6" d="M1 33L13 6H23L11 33ZM16 33L23 17H33L26 33Z" />
-      <circle fill="#2863f6" cx="31" cy="9" r="5.2" />
-    </svg>
-    Rally
-  </strong>
-);
 function Field({
   label,
   name,
@@ -396,25 +385,13 @@ function App() {
                   " 마감"}
             </small>
           </div>
-          <div className="choices">
-            {options.map((o, i) => {
-              const Icon = icons[i];
-              return (
-                <button
-                  key={o}
-                  aria-pressed={mine === o}
-                  disabled={closed || busy}
-                  className={"choice c" + i}
-                  onClick={() =>
-                    run("vote", { id: e.id, answer: o }, o + "으로 투표했어요")
-                  }
-                >
-                  <Icon />
-                  {o}
-                </button>
-              );
-            })}
-          </div>
+          <VoteChoices
+            value={mine}
+            disabled={closed || busy}
+            onChange={(answer) =>
+              run("vote", { id: e.id, answer }, answer + "으로 투표했어요")
+            }
+          />
           <div className="spread">
             <b>
               투표 현황 <span className="blue">{total}</span>
@@ -425,18 +402,7 @@ function App() {
               <ChevronRight />
             </button>
           </div>
-          <div className="bar">
-            {counts.map((n, i) => (
-              <div key={i} style={{ flex: n }} />
-            ))}
-          </div>
-          <div className="legend">
-            {[...options, "미응답"].map((o, i) => (
-              <span key={o}>
-                {o} <b>{counts[i]}</b>
-              </span>
-            ))}
-          </div>
+          <VoteBar counts={counts} />
         </div>
       </section>
     );
