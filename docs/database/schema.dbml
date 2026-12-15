@@ -1,0 +1,189 @@
+// Existing SQL. auth.users is shown only by its referenced key.
+Table auth.users {
+  id uuid [pk]
+}
+
+Table rally.profiles {
+  // CHECK (((length(TRIM(BOTH FROM name)) >= 1) AND (length(TRIM(BOTH FROM name)) <= 40)))
+  id uuid [not null]
+  name text [not null]
+  indexes {
+    (id) [pk]
+  }
+}
+
+Table rally.clubs {
+  // CHECK (((length(TRIM(BOTH FROM name)) >= 1) AND (length(TRIM(BOTH FROM name)) <= 60)))
+  id uuid [not null, default: `gen_random_uuid()`]
+  name text [not null]
+  place text
+  about text
+  code text [default: `"left"(replace((gen_random_uuid())::text, '-'::text, ''::text), 16)`]
+  indexes {
+    (id) [pk]
+    (code) [unique]
+  }
+}
+
+Table rally.members {
+  // CHECK ((role = ANY (ARRAY['회장'::text, '총무'::text, '운영진'::text, '회원'::text])))
+  // CHECK ((status = ANY (ARRAY['신청'::text, '활동'::text, '휴식'::text])))
+  club uuid [not null]
+  uid uuid [not null]
+  role text [default: `'회원'::text`]
+  status text [default: `'신청'::text`]
+  joined date [default: `CURRENT_DATE`]
+  // UNIQUE (club) WHERE role = '회장'
+  indexes {
+    (club, uid) [pk]
+  }
+}
+
+Table rally.rules {
+  id uuid [not null, default: `gen_random_uuid()`]
+  club uuid
+  expanded date
+  spec jsonb
+  indexes {
+    (id) [pk]
+  }
+}
+
+Table rally.events {
+  // CHECK (((length(TRIM(BOTH FROM title)) >= 1) AND (length(TRIM(BOTH FROM title)) <= 80)))
+  // CHECK ((cap > 0))
+  // CHECK (((remind < deadline) AND (deadline <= start_at)))
+  id uuid [not null, default: `gen_random_uuid()`]
+  club uuid
+  rule uuid
+  original date
+  title text [not null]
+  place text
+  note text
+  start_at "timestamp without time zone" [not null]
+  deadline "timestamp without time zone" [not null]
+  remind "timestamp without time zone" [not null]
+  cap integer
+  lat "double precision"
+  lng "double precision"
+  cancelled boolean [default: `false`]
+  indexes {
+    (id) [pk]
+    (rule, original) [unique]
+  }
+}
+
+Table rally.votes {
+  // CHECK ((answer = ANY (ARRAY['참석'::text, '불참'::text, '미정'::text])))
+  event uuid [not null]
+  uid uuid [not null]
+  answer text [not null]
+  indexes {
+    (event, uid) [pk]
+  }
+}
+
+Table rally.attendance {
+  event uuid [not null]
+  uid uuid [not null]
+  indexes {
+    (event, uid) [pk]
+  }
+}
+
+Table rally.notices {
+  id uuid [not null, default: `gen_random_uuid()`]
+  club uuid
+  title text
+  body text
+  pinned boolean
+  created "timestamp with time zone" [default: `now()`]
+  indexes {
+    (id) [pk]
+  }
+}
+
+Table rally.fees {
+  // CHECK ((amount > 0))
+  // CHECK (((discount >= 0) AND (paid >= 0) AND ((paid + discount) <= amount)))
+  id uuid [not null, default: `gen_random_uuid()`]
+  club uuid
+  uid uuid
+  title text
+  due date [not null]
+  amount integer
+  discount integer [default: `0`]
+  paid integer [default: `0`]
+  account text
+  indexes {
+    (id) [pk]
+    (club, uid, title, due) [unique]
+  }
+}
+
+Table rally.ledger {
+  id uuid [not null, default: `gen_random_uuid()`]
+  club uuid
+  fee uuid
+  title text
+  category text
+  amount bigint [not null]
+  shared boolean
+  day date [default: `((now() AT TIME ZONE 'Asia/Seoul'::text))::date`]
+  indexes {
+    (id) [pk]
+    (fee) [unique]
+  }
+}
+
+Table rally.history {
+  club uuid
+  actor uuid
+  action text
+  detail jsonb
+  created "timestamp with time zone" [default: `now()`]
+}
+
+Table rally.devices {
+  id uuid [not null, default: `gen_random_uuid()`]
+  uid uuid
+  sub jsonb
+  endpoint text
+  indexes {
+    (id) [pk]
+    (endpoint) [unique]
+  }
+}
+
+Table rally.deliveries {
+  device uuid [not null]
+  event uuid [not null]
+  token uuid [default: `gen_random_uuid()`]
+  retry "timestamp with time zone"
+  done boolean [default: `false`]
+  indexes {
+    (device, event) [pk]
+    (token) [unique]
+  }
+}
+
+Ref: auth.users.id - rally.profiles.id [delete: cascade]
+Ref: rally.members.club > rally.clubs.id [delete: cascade]
+Ref: rally.members.uid > rally.profiles.id [delete: cascade]
+Ref: rally.rules.club > rally.clubs.id [delete: cascade]
+Ref: rally.events.club > rally.clubs.id [delete: cascade]
+Ref: rally.events.rule > rally.rules.id [delete: set null]
+Ref: rally.votes.event > rally.events.id [delete: cascade]
+Ref: rally.votes.uid > rally.profiles.id [delete: cascade]
+Ref: rally.attendance.event > rally.events.id [delete: cascade]
+Ref: rally.attendance.uid > rally.profiles.id [delete: cascade]
+Ref: rally.notices.club > rally.clubs.id [delete: cascade]
+Ref: rally.fees.club > rally.clubs.id [delete: cascade]
+Ref: rally.fees.uid > rally.profiles.id [delete: set null]
+Ref: rally.ledger.club > rally.clubs.id [delete: cascade]
+Ref: rally.fees.id - rally.ledger.fee [delete: cascade]
+Ref: rally.history.club > rally.clubs.id [delete: cascade]
+Ref: rally.history.actor > rally.profiles.id [delete: set null]
+Ref: rally.devices.uid > rally.profiles.id [delete: cascade]
+Ref: rally.deliveries.device > rally.devices.id [delete: cascade]
+Ref: rally.deliveries.event > rally.events.id [delete: cascade]
