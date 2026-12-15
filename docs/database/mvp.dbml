@@ -70,7 +70,7 @@ Table rally.events {
   title varchar(100) [not null]
   note text
   start_at timestamptz [not null]
-  vote_deadline_at timestamptz [not null]
+  vote_deadline_at timestamptz [not null, note: '미지정 시 생성 로직에서 start_at과 같은 시각 저장. 조기 마감 가능']
   remind_at timestamptz [not null]
   capacity integer
   is_cancelled boolean [not null, default: false]
@@ -87,7 +87,7 @@ Table rally.events {
 Table rally.votes {
   event_id uuid [not null]
   user_id uuid [not null]
-  answer varchar(20) [not null, note: 'attending, absent, undecided']
+  answer varchar(20) [not null, note: 'attending, late']
   first_source varchar(20) [not null, note: 'web, push']
   source varchar(20) [not null, note: 'web, push']
   created_at timestamptz [not null, default: `now()`]
