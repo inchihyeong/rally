@@ -34,6 +34,7 @@ npm.cmd run dev
 
 - [무료 운영 예상치와 측정 방법](docs/capacity.md)
 - [제품 범위와 요구사항 추적](docs/product.md)
+- [디자인 시스템과 인터랙티브 가이드](docs/design-system.md)
 - [데이터 모델과 ERD](docs/database/ERD.md)
 - [DB 네이밍 컨벤션](docs/database/DB_CONVENTION.md) · [MVP DBML](docs/database/mvp.dbml)
 - [기술 결정 · 데이터 · API 명세](docs/architecture.md)
