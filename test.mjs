@@ -63,14 +63,24 @@ const spec = {
 };
 const created = await run("schedule", spec);
 const { id } = created.events.find((e) => e.title === "연습");
+assert.ok((await query(
+  "select deadline=start_at-interval '30 minutes' as ok from rally.events where id=$1",
+  [id],
+))[0].ok);
 await run("vote", { id, answer: "참석" });
 await assert.rejects(run("vote", { id, answer: "참석" }, member));
-await run("vote", { id, answer: "미정" });
-await run("vote", { id, answer: "불참" });
+await assert.rejects(run("vote", { id, answer: "불참" }));
+await run("vote", { id, answer: "늦게 참석" });
+await assert.rejects(run("vote", { id, answer: "늦게 참석" }, member));
+await run("vote", { id, answer: "cancel" });
+assert.deepEqual(
+  (await run("load")).events.find((e) => e.id === id).counts,
+  [0, 0],
+);
 await run("vote", { id, answer: "참석" }, member);
 assert.deepEqual(
   (await run("load")).events.find((e) => e.id === id).counts,
-  [1, 1, 0],
+  [1, 0],
 );
 await run("attendance", { id, uid: member, present: true });
 await run("attendance", { id, uid: member, present: true });
@@ -79,9 +89,11 @@ await run("cancel", { id });
 await assert.rejects(run("vote", { id, answer: "참석" }));
 const monthly = await run("schedule", {
   ...spec,
+  before: undefined,
   repeat: "monthly",
   title: "정모",
 });
+assert.ok(monthly.events.every((e) => e.title !== "정모" || e.deadline === e.start_at));
 assert.ok(monthly.events.filter((e) => e.title === "정모").length >= 2);
 console.log(
   "PASS approval, removal, recurrence, capacity, changes, cancellation, attendance",
@@ -122,18 +134,19 @@ const batch = await dispatch(push, rpc);
 assert.ok(ticket);
 assert.equal((await dispatch(push, rpc)).claimed, 0);
 assert.equal(
-  (await query("select rally_click($1,'참석') ok", [ticket]))[0].ok,
+  (await query("select rally_click($1,'늦게 참석') ok", [ticket]))[0].ok,
   true,
 );
 assert.equal(
-  (await query("select rally_click($1,'불참') ok", [ticket]))[0].ok,
+  (await query("select rally_click($1,'늦게 참석') ok", [ticket]))[0].ok,
   false,
 );
 await query(
   "update rally.events set deadline=remind+interval '1 minute' where id=$1",
   [target],
 );
-await assert.rejects(run("vote", { id: target, answer: "미정" }));
+await assert.rejects(run("vote", { id: target, answer: "늦게 참석" }));
+await assert.rejects(run("vote", { id: target, answer: "cancel" }));
 console.log("PASS dispatch, one-time action, deadline", batch);
 const gps = load.events.at(-3).id;
 await query(

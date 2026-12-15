@@ -1,0 +1,89 @@
+.guide header .wrap {
+  height: 68px;
+}
+.guide a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 650;
+}
+.guide .intro {
+  padding: 44px 0 12px;
+}
+.guide strong:not(.brand) {
+  font: 700 12px monospace;
+  color: var(--blue);
+  letter-spacing: 0.05em;
+}
+.guide h1 {
+  font-size: clamp(34px, 4vw, 48px);
+  margin-top: 6px;
+}
+.guide .pad h3 {
+  margin: 8px 0 20px;
+}
+.guide .samples {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+  gap: 20px;
+}
+.guide main > section {
+  margin: 20px 0;
+}
+.guide .controls {
+  margin: 24px 0 14px;
+}
+.guide .controls + button {
+  width: 100%;
+}
+.guide .swatches {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 12px;
+  font-size: 14px;
+}
+.guide .swatches > div > div {
+  height: 74px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  border: 1px solid #14213b09;
+}
+.guide code {
+  display: block;
+  color: var(--gray);
+  font-size: 12px;
+  margin: 4px 0;
+}
+.guide .measure i {
+  height: 14px;
+  background: var(--blue);
+  border-radius: 3px;
+}
+.guide .specimen {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+@media (max-width: 960px) {
+  .guide .swatches {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 800px) {
+  .guide .samples {
+    grid-template-columns: 100%;
+  }
+  .guide .wrap {
+    width: 92%;
+    margin: auto;
+  }
+  .guide .intro {
+    padding-top: 24px;
+  }
+}
+@media (max-width: 520px) {
+  .guide .swatches {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

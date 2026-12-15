@@ -74,7 +74,7 @@ Table rally.events {
 }
 
 Table rally.votes {
-  // CHECK ((answer = ANY (ARRAY['참석'::text, '불참'::text, '미정'::text])))
+  // CHECK ((answer = ANY (ARRAY['참석'::text, '늦게 참석'::text])))
   event uuid [not null]
   uid uuid [not null]
   answer text [not null]

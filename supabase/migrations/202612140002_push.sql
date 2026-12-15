@@ -23,7 +23,7 @@ create function public.rally_click(ticket uuid,choice text) returns boolean lang
 declare who uuid; eid uuid;
 begin
 select d.uid,a.event into who,eid from deliveries a join devices d on a.device=d.id where a.token=ticket for update of a;
-if who is null or choice not in ('참석','불참') then return false;end if;
+if who is null or choice not in ('참석','늦게 참석') then return false;end if;
 perform 1 from events where id=eid for update;
 if exists(select from votes where uid=who and event=eid) then return false;end if;
 perform cast_vote(who,eid,choice);

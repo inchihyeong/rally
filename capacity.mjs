@@ -17,7 +17,7 @@ for (let month = 1; month <= 12; month++) {
   await db.exec(`
  insert into rally.events(club,title,place,start_at,deadline,remind)
  select id,'화요일 정기 운동', place,current_date-i,current_date-i-interval '1 hour',current_date-i-interval '7 hour' from rally.clubs cross join generate_series(${month * 13 - 12},${month * 13}) i;
- insert into rally.votes select e.id,t.id,case when n<=30 then '참석' when n<=40 then '불참' else '미정' end from (select id from rally.events where rule is null order by start_at limit 13) e,(select id,row_number() over() n from rally.profiles) t where n<=45 on conflict do nothing;
+ insert into rally.votes select e.id,t.id,case when n<=30 then '참석' else '늦게 참석' end from (select id from rally.events where rule is null order by start_at limit 13) e,(select id,row_number() over() n from rally.profiles) t where n<=45 on conflict do nothing;
  insert into rally.attendance select event,uid from rally.votes where answer='참석' on conflict do nothing;
  insert into rally.fees(club,uid,title,due,amount,paid) select club,uid,'${month}월 회비',current_date,20000,20000 from rally.members;
  insert into rally.ledger(club,fee,title,category,amount,shared) select club,id,title,'회비',paid,false from rally.fees on conflict do nothing;

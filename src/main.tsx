@@ -1,3 +1,4 @@
+import { brand, options, VoteChoices, VoteBar } from "./ui";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -9,15 +10,12 @@ import {
   MapPin,
   Check,
   X,
-  Minus,
   Users,
   Plus,
   Settings,
   Share2,
   House,
-  Wallet,
-  Megaphone,
-  Pin,
+  CircleUserRound,
   UserPlus,
   Timer,
 } from "lucide-react";
@@ -33,25 +31,14 @@ const date = (s: string) => s.slice(0, 10),
 const short = (s: string) =>
     Number(s.slice(5, 7)) + "월 " + Number(s.slice(8, 10)) + "일",
   format = (s: string) => short(s) + " (" + day(s) + ") " + time(s);
-const money = (n: number) => n.toLocaleString("ko-KR") + "원",
-  sum = (list: any[], fn: any) => list.reduce((a, x) => a + fn(x), 0);
-const options = ["참석", "불참", "미정"],
-  icons = [Check, X, Minus],
-  tabs = ["홈", "일정", "회원", "회비·회계", "공지사항"],
-  navIcons = [House, CalendarDays, Users, Wallet, Megaphone];
+
+const sum = (list: any[], fn: any) => list.reduce((a, x) => a + fn(x), 0);
+const tabs = ["홈", "일정", "회원", "내 정보"],
+  navIcons = [House, CalendarDays, Users, CircleUserRound];
 const params = new URLSearchParams(
   location.search || sessionStorage.getItem("rallyReturn") || "",
 );
 
-const brand = (
-  <strong className="brand">
-    <svg width="36" height="36" viewBox="0 0 40 40">
-      <path fill="#2863f6" d="M1 33L13 6H23L11 33ZM16 33L23 17H33L26 33Z" />
-      <circle fill="#2863f6" cx="31" cy="9" r="5.2" />
-    </svg>
-    Rally
-  </strong>
-);
 function Field({
   label,
   name,
@@ -94,14 +81,15 @@ function App() {
     [msg, toast] = useState(""),
     [err, error] = useState(""),
     [query, search] = useState(""),
+    [waiting, showWaiting] = useState(false),
     [filter, filterBy] = useState(""),
     [month, move] = useState(kst().slice(0, 7)),
     [repeat, change] = useState("weekly"),
     [busy, lock] = useState(false),
     [login, auth] = useState(false),
     [signup, register] = useState<string | null>(null),
-    [preview, simulate] = useState(location.pathname === "/preview"),
-    [period, range] = useState("");
+    [preview, simulate] = useState(location.pathname === "/preview");
+
   const current = useRef(params.get("club") || localStorage.club || null),
     serial = useRef(0),
     dialog = useRef<HTMLDialogElement>(null);
@@ -115,6 +103,7 @@ function App() {
   };
   const go = (i: number) => {
     tabTo(i);
+    showWaiting(false);
     filterBy("");
     search("");
     open("");
@@ -296,20 +285,25 @@ function App() {
         {err && <button onClick={() => location.reload()}>다시 시도</button>}
       </main>
     );
-  const { me, role, events, members, fees, ledger, notices, clubs } = d,
+  const { me, role, events, members, clubs } = d,
     club = clubs.find((m) => m.id === d.club),
     active = members.filter((m) => m.status === "활동"),
     staff = role && role !== "회원",
     owner = role === "회장",
-    admin = owner || role === "운영진",
-    finance = owner || role === "총무";
+    admin = owner || role === "운영진";
+
   const upcoming = events.filter((e) => !e.cancelled && e.start_at > now),
     next = upcoming.find((e) => e.deadline > now) || upcoming[0],
     ev = events.find((e) => e.id === id),
-    person = members.find((m) => m.uid === id),
-    post = notices.find((n) => n.id === id),
-    fee = fees.find((f) => f.id === id),
-    entry = ledger.find((l) => l.id === id);
+    person = members.find((m) => m.uid === id);
+
+  const unanswered = upcoming.filter((e) => !e.votes[me] && e.deadline > now);
+  const pending = members.filter((m) => m.status === "신청");
+  const matchingMembers = [
+    ...pending,
+    ...members.filter((m) => m.status !== "신청"),
+  ].filter((m) => (m.name + m.role + m.status).includes(query.trim()));
+
   const name = (uid: string) =>
     members.find((m) => m.uid === uid)?.name || "이전 회원";
   const eventLink = (e: any) =>
@@ -342,7 +336,11 @@ function App() {
                     ? "D-DAY"
                     : "D-" + dd}
             </b>
-            {hero ? "다음 운동" : "운동 일정"}
+            {hero
+              ? e === upcoming[0]
+                ? "다음 운동"
+                : "투표 진행 중"
+              : "운동 일정"}
             <button
               aria-label="일정 공유"
               className="share"
@@ -396,50 +394,41 @@ function App() {
                   " 마감"}
             </small>
           </div>
-          <div className="choices">
-            {options.map((o, i) => {
-              const Icon = icons[i];
-              return (
-                <button
-                  key={o}
-                  aria-pressed={mine === o}
-                  disabled={closed || busy}
-                  className={"choice c" + i}
-                  onClick={() =>
-                    run("vote", { id: e.id, answer: o }, o + "으로 투표했어요")
-                  }
-                >
-                  <Icon />
-                  {o}
-                </button>
-              );
-            })}
-          </div>
+          <VoteChoices
+            value={mine}
+            disabled={closed || busy}
+            onChange={(answer) =>
+              run(
+                "vote",
+                { id: e.id, answer },
+                answer === "cancel"
+                  ? "참석을 취소했어요"
+                  : answer + "으로 투표했어요",
+              )
+            }
+          />
           <div className="spread">
             <b>
-              투표 현황 <span className="blue">{total}</span>
-              <span className="muted"> / {active.length}명</span>
+              참석 예정 <span className="blue">{total}</span>
+              <span className="muted">
+                {" "}
+                명{e.cap ? ` / 정원 ${e.cap}명` : ""}
+              </span>
             </b>
             <button className="muted" onClick={() => open("투표 현황", e.id)}>
               상세 보기
               <ChevronRight />
             </button>
           </div>
-          <div className="bar">
-            {counts.map((n, i) => (
-              <div key={i} style={{ flex: n }} />
-            ))}
-          </div>
-          <div className="legend">
-            {[...options, "미응답"].map((o, i) => (
-              <span key={o}>
-                {o} <b>{counts[i]}</b>
-              </span>
-            ))}
-          </div>
+          <VoteBar closed={closed} counts={counts} />
         </div>
       </section>
     );
+  }
+  function voteLabel(e: any) {
+    return e.cancelled
+      ? "취소"
+      : e.votes[me] || (e.deadline > now ? "미응답" : "불참 간주");
   }
   function rows(list: any[]) {
     return list.length ? (
@@ -457,13 +446,9 @@ function App() {
           </span>
           <small className="people">
             <Users />
-            {e.counts[0]}명
+            {e.counts[0] + e.counts[1]}명
           </small>
-          <em>
-            {e.cancelled
-              ? "취소"
-              : e.votes[me] || (e.deadline > now ? "미투표" : "마감")}
-          </em>
+          <em data-vote={voteLabel(e)}>{voteLabel(e)}</em>
           <ChevronRight />
         </button>
       ))
@@ -542,48 +527,7 @@ function App() {
       </section>
     );
   }
-  const noticesView = (
-    <section className="card pad">
-      <div className="spread">
-        <h3>공지사항</h3>
-        {!tab ? (
-          <button className="muted" onClick={() => go(4)}>
-            전체 보기
-            <ChevronRight />
-          </button>
-        ) : (
-          staff && (
-            <button className="primary" onClick={() => open("공지 작성")}>
-              <Plus />
-              공지 작성
-            </button>
-          )
-        )}
-      </div>
-      {(!tab ? notices.slice(0, 3) : notices).map((n) => (
-        <button
-          key={n.id}
-          className="row notice"
-          onClick={() => open("공지사항", n.id)}
-        >
-          {n.pinned && <Pin className="blue" />}
-          <span className="grow">{n.title}</span>
-          <small>
-            {new Date(Date.parse(n.created) + 32400000)
-              .toISOString()
-              .slice(5, 10)
-              .replace("-", ".")}
-          </small>
-        </button>
-      ))}
-      {!notices.length && <p>등록된 공지가 없습니다.</p>}
-    </section>
-  );
-  const pending = members.filter((m) => m.status === "신청");
-  const myFees = fees.filter((f) => f.uid === me),
-    balance = (f) => f.amount - f.discount - f.paid;
-  const lines = ledger.filter((l) => l.day.startsWith(period)),
-    bills = fees.filter((f) => f.due.startsWith(period));
+
   const profile = (
     <>
       <Form save={(p) => save("profile", p)}>
@@ -592,8 +536,6 @@ function App() {
       {club && (
         <p>
           {club.name} · {role}
-          <br />내 출석 {events.filter((e) => e.present.includes(me)).length}회
-          · 미납 {money(sum(myFees, balance))}
         </p>
       )}
       <button onClick={() => open("알림 설정")}>
@@ -684,8 +626,12 @@ function App() {
           save(edit ? "edit" : "schedule", {
             ...p,
             id: id || null,
+            ...(edit
+              ? { deadline: p.deadline || p.start, lat: ev.lat, lng: ev.lng }
+              : {}),
             ...(!edit
               ? {
+                  before: p.before || "0",
                   days: week
                     .split("")
                     .flatMap((_, i) => (p["d" + i] ? [String(i)] : [])),
@@ -719,9 +665,10 @@ function App() {
             />
             <Field
               type="datetime-local"
-              label="투표 마감"
+              optional
+              label="조기 마감 (비우면 운동 시작 시각)"
               name="deadline"
-              v={ev.deadline.slice(0, 16)}
+              v={ev.deadline === ev.start_at ? "" : ev.deadline.slice(0, 16)}
             />
           </>
         ) : (
@@ -776,8 +723,9 @@ function App() {
               type="number"
               min="0"
               name="before"
-              label="시작 몇 분 전 투표를 마감할까요?"
-              v="60"
+              label="조기 마감 (시작 몇 분 전)"
+              optional
+              placeholder="기본값은 운동 시작 시각"
             />
           </>
         )}
@@ -790,31 +738,6 @@ function App() {
           v={ev?.cap}
         />
         <Field label="안내 사항" name="note" optional v={ev?.note} />
-        <details>
-          <summary>GPS 출석 장소 설정 (선택)</summary>
-          <div className="pair">
-            <Field
-              label="위도"
-              name="lat"
-              type="number"
-              step="any"
-              min="-90"
-              max="90"
-              optional
-              v={ev?.lat}
-            />
-            <Field
-              label="경도"
-              name="lng"
-              type="number"
-              step="any"
-              min="-180"
-              max="180"
-              optional
-              v={ev?.lng}
-            />
-          </div>
-        </details>
       </Form>
     );
   }
@@ -854,7 +777,7 @@ function App() {
           <>
             <p>
               투표하지 않은 운동의 알림을 이 기기로 받습니다. 지원 기기에서는
-              알림에서 참석·불참을 바로 선택할 수 있어요.
+              알림에서 참석·늦게 참석을 바로 선택할 수 있어요.
             </p>
             <p>
               iPhone은 Safari에서 공유 → 홈 화면에 추가 후 앱을 열어 주세요.
@@ -970,44 +893,10 @@ function App() {
               {!ev.cancelled && (
                 <>
                   <small>미응답 알림 {format(ev.remind)} · 한국 시간</small>
-                  {ev.gps && (
-                    <small>
-                      출석 버튼을 누르면 위치를 한 번 확인합니다. 시작 전후
-                      2시간, 200m 이내에서 출석할 수 있습니다.
-                    </small>
-                  )}
+
                   <div className="actions">
-                    {ev.gps && (
-                      <button
-                        disabled={ev.present.includes(me)}
-                        onClick={() =>
-                          navigator.geolocation?.getCurrentPosition(
-                            ({ coords }) =>
-                              run(
-                                "checkin",
-                                {
-                                  id,
-                                  lat: coords.latitude,
-                                  lng: coords.longitude,
-                                },
-                                "출석했습니다",
-                              ),
-                            () =>
-                              error(
-                                "위치를 확인할 수 없습니다. 운영진에게 요청하세요.",
-                              ),
-                            { timeout: 10000, enableHighAccuracy: true },
-                          )
-                        }
-                      >
-                        {ev.present.includes(me) ? "출석 완료" : "GPS 출석"}
-                      </button>
-                    )}
                     {staff && (
                       <>
-                        <button onClick={() => open("출석 관리", id)}>
-                          출석 관리
-                        </button>
                         <button onClick={() => open("일정 수정", id)}>
                           수정
                         </button>
@@ -1051,11 +940,11 @@ function App() {
               {[...options, "미응답"].map((o, i) => (
                 <div key={o}>
                   <b>
-                    {o}{" "}
+                    {i === 2 && ev.deadline <= now ? "불참 간주" : o}{" "}
                     {ev.counts[i] ?? active.length - sum(ev.counts, (x) => x)}명
                   </b>
                   <p>
-                    {staff || !i
+                    {staff || i < 2
                       ? active
                           .filter((m) => (ev.votes[m.uid] || "미응답") === o)
                           .map((m) => m.name)
@@ -1067,33 +956,7 @@ function App() {
             </>
           )
         );
-      case "출석 관리":
-        return (
-          ev &&
-          active
-            .slice()
-            .sort(
-              (a, b) =>
-                Number(ev.votes[b.uid] === "참석") -
-                Number(ev.votes[a.uid] === "참석"),
-            )
-            .map((m) => (
-              <label key={m.uid} className="spread">
-                {m.name} · {ev.votes[m.uid] || "미응답"}
-                <input
-                  type="checkbox"
-                  checked={ev.present.includes(m.uid)}
-                  onChange={(e) =>
-                    run(
-                      "attendance",
-                      { id, uid: m.uid, present: e.target.checked },
-                      "출석을 수정했습니다",
-                    )
-                  }
-                />
-              </label>
-            ))
-        );
+
       case "회원 상세":
         return (
           person && (
@@ -1103,25 +966,12 @@ function App() {
               </h3>
               <p>
                 {person.joined} 등록 · {person.status}
-                <br />
-                {(staff || id === me) &&
-                  "출석 " +
-                    events.filter((e) => e.present.includes(id)).length +
-                    "회 "}
-                {(finance || id === me) &&
-                  " · 미납 " +
-                    money(
-                      sum(
-                        fees.filter((f) => f.uid === id),
-                        balance,
-                      ),
-                    )}
               </p>
               {admin && id !== me && (owner || person.role === "회원") && (
                 <div className="actions">
                   {owner &&
                     person.status === "활동" &&
-                    ["회원", "총무", "운영진", "회장"]
+                    ["회원", "운영진", "회장"]
                       .filter((r) => r !== person.role)
                       .map((r) => (
                         <button
@@ -1167,145 +1017,6 @@ function App() {
             </>
           )
         );
-      case "공지 작성":
-        return (
-          <Form save={(p) => save("notice", p)}>
-            <Field name="title" label="제목" />
-            <label>
-              내용
-              <textarea name="body" required rows={6} />
-            </label>
-            <label>
-              <input type="checkbox" name="pinned" />
-              상단 고정
-            </label>
-          </Form>
-        );
-      case "공지사항":
-        return (
-          post && (
-            <>
-              <h3>{post.title}</h3>
-              <p>{post.body}</p>
-              <button onClick={() => share(post.title + "\n" + post.body)}>
-                내용 복사
-              </button>
-              {staff && (
-                <button
-                  className="danger"
-                  onClick={() =>
-                    confirm("공지를 삭제할까요?") &&
-                    save("removeNotice", { id })
-                  }
-                >
-                  삭제
-                </button>
-              )}
-            </>
-          )
-        );
-      case "회비 부과":
-        return (
-          <Form save={(p) => save("charge", { ...p, id: p.id || null })}>
-            <Field
-              label="항목 (기간 포함)"
-              name="title"
-              v={month + " 월회비"}
-            />
-            <label>
-              대상
-              <select name="id">
-                <option value="">활동 회원 전체</option>
-                {active.map((m) => (
-                  <option key={m.uid} value={m.uid}>
-                    {m.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Field type="number" min={1} label="금액" name="amount" />
-            <Field label="납부 기한" name="due" type="date" v={today} />
-            <Field label="계좌 안내" name="account" optional />
-          </Form>
-        );
-      case "회비 상세":
-        return (
-          fee && (
-            <>
-              <p>
-                {name(fee.uid)} · {fee.title}
-                <br />
-                {fee.due}까지 · 남은 금액 {money(balance(fee))}
-                <br />
-                {fee.account}
-              </p>
-              <button
-                onClick={() =>
-                  share(
-                    fee.title +
-                      " " +
-                      money(balance(fee)) +
-                      " · " +
-                      fee.due +
-                      "까지 " +
-                      fee.account,
-                  )
-                }
-              >
-                안내 복사
-              </button>
-              {finance && (
-                <Form save={(p) => save("pay", { ...p, id })}>
-                  <Field
-                    label="누적 납부액"
-                    type="number"
-                    min="0"
-                    name="paid"
-                    v={fee.paid}
-                  />
-                  <Field
-                    label="할인·면제액"
-                    name="discount"
-                    type="number"
-                    min="0"
-                    v={fee.discount}
-                  />
-                </Form>
-              )}
-            </>
-          )
-        );
-      case "장부 기록":
-        return (
-          <Form save={(p) => save("entry", { ...p, id: id || null })}>
-            <Field
-              label="날짜"
-              name="day"
-              type="date"
-              v={entry?.day || today}
-            />
-            <Field label="제목" name="title" v={entry?.title} />
-            <Field
-              label="분류 (초기 잔액, 대관료 등)"
-              name="category"
-              v={entry?.category}
-            />
-            <Field
-              label="금액 (지출은 음수, 취소는 0)"
-              name="amount"
-              type="number"
-              v={entry?.amount}
-            />
-            <label>
-              <input
-                name="shared"
-                type="checkbox"
-                defaultChecked={entry?.shared}
-              />
-              회원에게 공개
-            </label>
-          </Form>
-        );
     }
   }
   return (
@@ -1314,11 +1025,12 @@ function App() {
         <div className="wrap top">
           <button onClick={() => go(0)}>{brand}</button>
           {club && (
-            <nav>
+            <nav aria-label="주요 메뉴">
               {tabs.map((t, i) => {
                 const Icon = navIcons[i];
                 return (
                   <button
+                    aria-current={tab === i ? "page" : undefined}
                     className={tab === i ? "on" : ""}
                     key={t}
                     onClick={() => go(i)}
@@ -1334,11 +1046,13 @@ function App() {
             <button aria-label="알림 설정" onClick={() => open("알림 설정")}>
               <Bell />
             </button>
-            <button aria-label="내 정보" onClick={() => open("내 정보")}>
-              <b className="avatar">{d.name.slice(0, 1)}</b>
-              <span>{d.name}</span>
-              <ChevronDown />
-            </button>
+            {!club && (
+              <button aria-label="내 정보" onClick={() => open("내 정보")}>
+                <b className="avatar">{d.name.slice(0, 1)}</b>
+                <span>{d.name}</span>
+                <ChevronDown />
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -1391,18 +1105,20 @@ function App() {
                 </div>
                 <aside className="stack">
                   {calendar()}
-                  {noticesView}
+
                   <section className="card pad">
                     <div className="spread">
-                      <h3>나의 활동</h3>
+                      <h3>내 투표</h3>
                       <button onClick={() => go(2)}>
                         회원 {active.length}명<ChevronRight />
                       </button>
                     </div>
                     <p>
-                      출석 {events.filter((e) => e.present.includes(me)).length}
-                      회 · 미납 {money(sum(myFees, balance))}
+                      응답한 일정{" "}
+                      <b>{upcoming.filter((e) => e.votes[me]).length}개</b> ·
+                      미응답 <b>{unanswered.length}개</b>
                     </p>
+
                     <button className="blue" onClick={() => open("알림 설정")}>
                       <Bell />
                       {d.subscribed ? "알림 설정" : "운동 알림 켜기"}
@@ -1414,20 +1130,47 @@ function App() {
             {tab === 1 && (
               <div className="grid">
                 <section className="card pad">
-                  <div className="spread">
-                    <h3>{filter ? short(filter) : "전체 일정"}</h3>
-                    <button onClick={() => filterBy(filter ? "" : today)}>
-                      {filter ? "전체 보기" : "오늘"}
-                    </button>
+                  <h3>
+                    {filter && filter !== today ? short(filter) : "운동 일정"}
+                  </h3>
+                  <div role="group" aria-label="일정 필터" className="filters">
+                    {["전체", "오늘", "미응답 " + unanswered.length].map(
+                      (label, i) => (
+                        <button
+                          key={i}
+                          aria-pressed={
+                            i === 2
+                              ? waiting
+                              : i === 1
+                                ? filter === today
+                                : !filter && !waiting
+                          }
+                          onClick={() => {
+                            showWaiting(i === 2);
+                            filterBy(i === 1 ? today : "");
+                          }}
+                        >
+                          {label}
+                        </button>
+                      ),
+                    )}
                   </div>
-                  {rows(
-                    events.filter((e) =>
-                      filter
-                        ? date(e.start_at) === filter
-                        : e.start_at >= today,
-                    ),
+                  {waiting ? (
+                    unanswered.length ? (
+                      rows(unanswered)
+                    ) : (
+                      <p role="status">응답할 투표가 없어요.</p>
+                    )
+                  ) : (
+                    rows(
+                      events.filter((e) =>
+                        filter
+                          ? date(e.start_at) === filter
+                          : e.start_at >= today,
+                      ),
+                    )
                   )}
-                  {!filter && (
+                  {!filter && !waiting && (
                     <details>
                       <summary>지난 일정</summary>
                       {rows(events.filter((e) => e.start_at < today).reverse())}
@@ -1454,119 +1197,39 @@ function App() {
                   )}
                 </div>
                 <input
+                  aria-label="회원 검색"
                   placeholder="이름, 권한, 상태 검색"
                   value={query}
                   onChange={(e) => search(e.target.value)}
                 />
-                {[...pending, ...members.filter((m) => m.status !== "신청")]
-                  .filter((m) => (m.name + m.role + m.status).includes(query))
-                  .map((m) => (
-                    <button
-                      className="row"
-                      key={m.uid}
-                      onClick={() => open("회원 상세", m.uid)}
-                    >
-                      <span className="grow">{m.name}</span>
-                      {m.role}
-                      <em>{m.status}</em>
-                      <ChevronRight />
-                    </button>
-                  ))}
+                {!matchingMembers.length && (
+                  <p role="status">
+                    검색 결과가 없어요. 다른 이름이나 권한을 입력해 주세요.
+                  </p>
+                )}
+                {matchingMembers.map((m) => (
+                  <button
+                    className="row"
+                    key={m.uid}
+                    onClick={() => open("회원 상세", m.uid)}
+                  >
+                    <span className="grow">{m.name}</span>
+                    {m.role}
+                    <em>{m.status}</em>
+                    <ChevronRight />
+                  </button>
+                ))}
               </section>
             )}
             {tab === 3 && (
-              <>
-                <label>
-                  조회 월 (비우면 전체)
-                  <input
-                    type="month"
-                    value={period}
-                    onChange={(e) => range(e.target.value)}
-                  />
-                </label>
-                <div className="grid">
-                  <section className="card pad">
-                    <div className="spread">
-                      <h3>{finance ? "회비 관리" : "내 회비"}</h3>
-                      {finance && (
-                        <button
-                          className="primary"
-                          onClick={() => open("회비 부과")}
-                        >
-                          회비 부과
-                        </button>
-                      )}
-                    </div>
-                    <p>
-                      미납 {money(sum(bills, balance))} · 완납{" "}
-                      {bills.filter((f) => !balance(f)).length}/{bills.length}명
-                    </p>
-                    <button onClick={() => filterBy(filter ? "" : "late")}>
-                      {filter ? "모두 보기" : "기한 지난 미납만 보기"}
-                    </button>
-                    {bills
-                      .filter((f) => !filter || (f.due < today && balance(f)))
-                      .map((f) => (
-                        <button
-                          className="row"
-                          key={f.id}
-                          onClick={() => open("회비 상세", f.id)}
-                        >
-                          <span className="grow">
-                            {name(f.uid)} · {f.title}
-                            <small>{f.due}까지</small>
-                          </span>
-                          {money(f.paid)} / {money(f.amount - f.discount)}
-                          <ChevronRight />
-                        </button>
-                      ))}
-                  </section>
-                  <section className="card pad">
-                    <div className="spread">
-                      <h3>{finance ? "회계 장부" : "공개 장부"}</h3>
-                      {finance && (
-                        <button onClick={() => open("장부 기록")}>
-                          <Plus />
-                          기록
-                        </button>
-                      )}
-                    </div>
-                    {finance && (
-                      <p>
-                        전체 장부 잔액 {money(sum(ledger, (l) => l.amount))}
-                        <br />
-                        은행 잔액은 연동되지 않습니다.
-                      </p>
-                    )}
-                    <p>
-                      수입 {money(sum(lines, (l) => Math.max(0, l.amount)))} ·
-                      지출 {money(sum(lines, (l) => Math.max(0, -l.amount)))}
-                    </p>
-                    {lines.map((l) => (
-                      <button
-                        className="row"
-                        key={l.id}
-                        disabled={!finance}
-                        onClick={() =>
-                          l.fee
-                            ? open("회비 상세", l.fee)
-                            : open("장부 기록", l.id)
-                        }
-                      >
-                        <span className="grow">
-                          {l.title}
-                          <small>
-                            {l.day} · {l.category}
-                          </small>
-                        </span>
-                        {money(l.amount)}
-                      </button>
-                    ))}
-                  </section>
+              <section className="card pad myProfile">
+                <div className="line">
+                  <b className="avatar">{d.name.slice(0, 1)}</b>
+                  <h3>내 정보</h3>
                 </div>
-              </>
+                {profile}
+              </section>
             )}
-            {tab === 4 && noticesView}
           </>
         ) : (
           <section className="card pad center">
@@ -1576,6 +1239,7 @@ function App() {
         )}
       </main>
       <dialog
+        aria-label={modal}
         ref={dialog}
         onCancel={() => open("")}
         onClick={(e) => {
@@ -1597,6 +1261,7 @@ function App() {
       {!modal && (msg || err) && (
         <button
           className="toast"
+          aria-live="polite"
           onClick={() => {
             toast("");
             error("");

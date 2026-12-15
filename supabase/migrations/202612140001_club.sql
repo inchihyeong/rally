@@ -7,7 +7,7 @@ create table members(club uuid references clubs on delete cascade, uid uuid refe
 create unique index leader on members(club) where role='회장';
 create table rules(id uuid primary key default gen_random_uuid(), club uuid references clubs on delete cascade, expanded date, spec jsonb);
 create table events(id uuid primary key default gen_random_uuid(), club uuid references clubs on delete cascade, rule uuid references rules on delete set null, original date, title text not null check(length(trim(title)) between 1 and 80), place text, note text, start_at timestamp not null, deadline timestamp not null, remind timestamp not null, cap int check(cap>0), lat float, lng float, cancelled boolean default false, unique(rule,original), check(remind<deadline and deadline<=start_at));
-create table votes(event uuid references events on delete cascade, uid uuid references profiles on delete cascade, answer text not null check(answer in ('참석','불참','미정')), primary key(event,uid));
+create table votes(event uuid references events on delete cascade, uid uuid references profiles on delete cascade, answer text not null check(answer in ('참석','늦게 참석')), primary key(event,uid));
 create table attendance(event uuid references events on delete cascade, uid uuid references profiles on delete cascade, primary key(event,uid));
 create table notices(id uuid primary key default gen_random_uuid(),club uuid references clubs on delete cascade,title text,body text,pinned boolean,created timestamptz default now());
 create table fees(id uuid primary key default gen_random_uuid(),club uuid references clubs on delete cascade,uid uuid references profiles on delete set null,title text,due date not null,amount int check(amount>0),discount int default 0,paid int default 0,account text,unique(club,uid,title,due),check(discount>=0 and paid>=0 and paid+discount<=amount));
@@ -28,7 +28,7 @@ for r in select * from rules where club=target and (expanded is null or (expande
  or (s->>'repeat'='monthly' and extract(day from d)=extract(day from a))
  or (s->>'repeat'='once' and d=a) then
  insert into events(club,rule,original,title,place,note,start_at,deadline,remind,cap,lat,lng)
- values(target,r.id,d,replace(s->>'title','{요일}',substr('일월화수목금토',extract(dow from d)::int+1,1)||'요일'),s->>'place',s->>'note',d+(s->>'time')::time,d+(s->>'time')::time-make_interval(mins=>(s->>'before')::int),d-(s->>'offset')::int+(s->>'alarm')::time,nullif(s->>'cap','')::int,nullif(s->>'lat','')::float,nullif(s->>'lng','')::float)
+ values(target,r.id,d,replace(s->>'title','{요일}',substr('일월화수목금토',extract(dow from d)::int+1,1)||'요일'),s->>'place',s->>'note',d+(s->>'time')::time,d+(s->>'time')::time-make_interval(mins=>coalesce(nullif(s->>'before','')::int,0)),d-(s->>'offset')::int+(s->>'alarm')::time,nullif(s->>'cap','')::int,nullif(s->>'lat','')::float,nullif(s->>'lng','')::float)
  on conflict(rule,original) do nothing;
  end if;
  exit when s->>'repeat'='once';
@@ -42,7 +42,11 @@ declare e events;
 begin
 select * into e from events where id=eid for update;
 if not found or e.cancelled or e.deadline<=clock_timestamp() at time zone 'Asia/Seoul' or not exists(select from members where club=e.club and uid=who and status='활동') then raise exception '마감되었거나 참여 권한이 없습니다.'; end if;
-if choice='참석' and (select count(*) from votes v join members m on m.uid=v.uid and m.club=e.club and m.status='활동' where event=eid and v.uid<>who and answer='참석')>=e.cap then raise exception '참석 정원이 찼습니다.';end if;
+if choice='cancel' then
+ delete from votes where event=eid and uid=who;
+ return;
+end if;
+if choice in ('참석','늦게 참석') and (select count(*) from votes v join members m on m.uid=v.uid and m.club=e.club and m.status='활동' where event=eid and v.uid<>who)>=e.cap then raise exception '참석 정원이 찼습니다.';end if;
 insert into votes values(eid,who,choice) on conflict(event,uid) do update set answer=excluded.answer;
 end $$;
 
@@ -89,7 +93,7 @@ elsif op<>'load' then
  if (p->>'date')::date=localnow::date and (p->>'time')::time<=localnow::time and p->>'repeat'='once' then raise exception '시작 시간을 현재 이후로 설정하세요.';end if;
  insert into rules(club,spec) values(c,p-'sub');perform expand_schedule(c);
  elsif op='edit' and staff then
- update events set title=p->>'title',place=p->>'place',note=p->>'note',start_at=(p->>'start')::timestamp,remind=(p->>'remind')::timestamp,deadline=(p->>'deadline')::timestamp,cap=nullif(p->>'cap','')::int,lat=nullif(p->>'lat','')::float,lng=nullif(p->>'lng','')::float where id=x and club=c;
+ update events set title=p->>'title',place=p->>'place',note=p->>'note',start_at=(p->>'start')::timestamp,remind=(p->>'remind')::timestamp,deadline=coalesce(nullif(p->>'deadline','')::timestamp,(p->>'start')::timestamp),cap=nullif(p->>'cap','')::int,lat=nullif(p->>'lat','')::float,lng=nullif(p->>'lng','')::float where id=x and club=c;
  elsif op in ('cancel','stop') and staff then
  select * into e from events where id=x and club=c;
  update events set cancelled=true where club=c and (id=x or (op='stop' and rule=e.rule and start_at>=localnow));
@@ -126,7 +130,7 @@ staff:=r<>'회원';admin:=r in ('회장','운영진');finance:=r in ('회장','�
 return jsonb_build_object('me',u,'name',(select name from profiles where id=u),'club',c,'role',r,'subscribed',exists(select from devices where uid=u and endpoint=ep),
 'clubs',array(select jsonb_build_object('id',id,'name',name,'status',status,'about',case when status='활동' then about end,'place',case when status='활동' then place end,'code',case when role in ('회장','운영진') and status='활동' then code end) from clubs join members on id=club where uid=u order by name),
 'members',array(select to_jsonb(m)||jsonb_build_object('name',name) from members m join profiles on id=uid where club=c and (admin or status='활동') order by joined,name),
-'events',array(select (to_jsonb(t)-'lat'-'lng')||jsonb_build_object('gps',lat is not null and lng is not null,'votes',coalesce((select jsonb_object_agg(v.uid,answer) from votes v join members m on m.uid=v.uid and m.club=c and status='활동' where event=t.id and (staff or v.uid=u or answer='참석')),'{}'),'counts',(select jsonb_build_array(count(*) filter(where answer='참석'),count(*) filter(where answer='불참'),count(*) filter(where answer='미정')) from votes v join members m on m.uid=v.uid and m.club=c and status='활동' where event=t.id),'present',array(select uid from attendance where event=t.id and (staff or uid=u)))||case when staff then jsonb_build_object('lat',lat,'lng',lng) else '{}' end from events t where club=c order by start_at),
+'events',array(select (to_jsonb(t)-'lat'-'lng')||jsonb_build_object('gps',lat is not null and lng is not null,'votes',coalesce((select jsonb_object_agg(v.uid,answer) from votes v join members m on m.uid=v.uid and m.club=c and status='활동' where event=t.id),'{}'),'counts',(select jsonb_build_array(count(*) filter(where answer='참석'),count(*) filter(where answer='늦게 참석')) from votes v join members m on m.uid=v.uid and m.club=c and status='활동' where event=t.id),'present',array(select uid from attendance where event=t.id and (staff or uid=u)))||case when staff then jsonb_build_object('lat',lat,'lng',lng) else '{}' end from events t where club=c order by start_at),
 'notices',array(select to_jsonb(n) from notices n where club=c order by pinned desc,created desc),
 'fees',array(select to_jsonb(z) from fees z where club=c and (finance or uid=u) order by due desc),
 'ledger',array(select to_jsonb(l) from ledger l where club=c and (finance or shared) order by day desc));

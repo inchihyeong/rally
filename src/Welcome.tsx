@@ -205,7 +205,7 @@ function sample() {
   return {
     title: "일월화수목금토"[start.getUTCDay()] + "요일 정기 운동",
     start_at: day + "T19:00",
-    place: "망원한강공원 테니스장",
+    place: "한강 실내체육관",
     remind: day + "T12:00",
   };
 }
@@ -221,7 +221,7 @@ export function Preview({ brand, club, event, back }: any) {
     [alarm, setAlarm] = useState(e.remind.slice(11, 16));
   const when = new Date(e.start_at.slice(0, 10) + "T00:00:00Z");
   if (previous) when.setUTCDate(when.getUTCDate() - 1);
-  const title = (club?.name || "한강 테니스 클럽") + " · " + e.title;
+  const title = (club?.name || "한강 배구 동호회") + " · " + e.title;
   const body =
     e.start_at.slice(5, 10).replace("-", "/") +
     " " +
@@ -256,7 +256,7 @@ export function Preview({ brand, club, event, back }: any) {
       if (!ios)
         settings.actions = [
           { action: "yes", title: "참석" },
-          { action: "no", title: "불참" },
+          { action: "late", title: "늦게 참석" },
         ];
       await reg.showNotification("[미리보기] " + title, settings);
       message("이 기기에만 테스트 알림을 요청했습니다.");
@@ -332,7 +332,7 @@ export function Preview({ brand, club, event, back }: any) {
           <p className="hint">
             {ios
               ? "알림을 눌러 앱에서 투표하는 예시입니다. iPhone은 홈 화면에 추가한 후 알림을 허용하세요."
-              : "알림의 참석 또는 불참을 눌러 보세요. 기기 설정에 따라 알림을 펼쳐야 버튼이 보일 수 있어요."}
+              : "알림의 참석 또는 늦게 참석을 눌러 보세요. 기기 설정에 따라 알림을 펼쳐야 버튼이 보일 수 있어요."}
           </p>
           <button className="primary" onClick={local}>
             <BellRing />이 기기에만 테스트 알림 띄우기
@@ -375,7 +375,7 @@ export function Preview({ brand, club, event, back }: any) {
               </button>
               {opened ? (
                 <div className="mockChoices">
-                  {["참석", "불참", "미정"].map((x) => (
+                  {["참석", "늦게 참석"].map((x) => (
                     <button key={x} onClick={() => respond(x)}>
                       {x}
                     </button>
@@ -386,7 +386,9 @@ export function Preview({ brand, club, event, back }: any) {
                 !answer && (
                   <div className="mockChoices">
                     <button onClick={() => respond("참석")}>참석</button>
-                    <button onClick={() => respond("불참")}>불참</button>
+                    <button onClick={() => respond("늦게 참석")}>
+                      늦게 참석
+                    </button>
                   </div>
                 )
               )}

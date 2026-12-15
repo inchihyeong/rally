@@ -10,7 +10,7 @@ self.addEventListener("push", (e) => {
       icon: "/192.png",
       actions: [
         { action: "yes", title: "참석" },
-        { action: "no", title: "불참" },
+        { action: "late", title: "늦게 참석" },
       ],
     }),
   );
@@ -21,8 +21,9 @@ self.addEventListener("notificationclick", (e) => {
   e.waitUntil(
     (async () => {
       if (d.preview) {
-        if (!e.action) return clients.openWindow("/preview");
-        const option = e.action === "yes" ? "참석" : "불참";
+        if (!["yes", "late"].includes(e.action))
+          return clients.openWindow("/preview");
+        const option = e.action === "yes" ? "참석" : "늦게 참석";
         return self.registration.showNotification(
           "[미리보기] " + option + "으로 투표했어요",
           {
@@ -34,8 +35,8 @@ self.addEventListener("notificationclick", (e) => {
         );
       }
       const url = "/?club=" + d.club + "&event=" + d.event;
-      if (!e.action) return clients.openWindow(url);
-      const choice = e.action === "yes" ? "참석" : "불참";
+      if (!["yes", "late"].includes(e.action)) return clients.openWindow(url);
+      const choice = e.action === "yes" ? "참석" : "늦게 참석";
       let ok = false;
       try {
         const cfg = await (await caches.open("rally-config")).match("/config");

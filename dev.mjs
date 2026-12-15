@@ -4,7 +4,7 @@ import { open, call } from "./db.mjs";
 import { dispatch } from "./supabase/functions/_shared/dispatch.mjs";
 import * as push from "web-push";
 import fs from "node:fs";
-const db = await open("./.demo-v2");
+const db = await open("./.demo-v3");
 if (!fs.existsSync(".keys"))
   fs.writeFileSync(".keys", JSON.stringify(push.generateVAPIDKeys()));
 const keys = JSON.parse(fs.readFileSync(".keys"));
