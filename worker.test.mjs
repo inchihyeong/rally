@@ -41,7 +41,7 @@ const data = {
 };
 await trigger("push", { data: { json: () => data } });
 assert.equal(notifications[0].actions.length, 2);
-for (const action of ["yes", "no", ""]) {
+for (const action of ["yes", "late", ""]) {
   await trigger("notificationclick", {
     notification: { data, close() {} },
     action,
@@ -49,7 +49,7 @@ for (const action of ["yes", "no", ""]) {
   if (action)
     assert.deepEqual(saved, {
       ticket: "ticket",
-      choice: action === "yes" ? "참석" : "불참",
+      choice: action === "yes" ? "참석" : "늦게 참석",
     });
 }
 assert.deepEqual(opened, ["/?club=clubId&event=eventId"]);
