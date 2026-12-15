@@ -4,7 +4,9 @@
 
 ## 1. 데이터베이스와 로그인
 
-1. Supabase SQL Editor에서 supabase/migrations/202612140001_club.sql, 202612140002_push.sql, 202612140003_onboarding.sql 순으로 한 번씩 실행한다. rally 스키마를 외부 API에 추가하지 않는다. public의 RPC만 사용한다.
+1. 저장소의 20261214 SQL 3개는 로컬 체험판용이다. 신규 프로젝트에서 실행하지 않는다. [접근 정책](database/ACCESS.md)을 기준으로 #30에서 v1.2 마이그레이션을 작성하고 #31 로컬 검증 및 별도 승인 후 적용한다. rally 스키마는 API에 노출하지 않는다.
+
+   공급자 등록은 DB 구축 전에 가능하다. Google과 Kakao에는 각각 Supabase 공급자 화면의 Callback URL을 복사한다. 로컬 개발 중 Supabase Authentication → URL Configuration의 Redirect URLs에는 `http://127.0.0.1:5173/`를 추가한다. 로그인과 회원가입 모두 앱 루트로 돌아온다. 복귀 후 호출하는 rally_registered가 배포되기 전에는 가입 완료를 검증할 수 없다. 앱에는 공개용 프로젝트 URL과 공개 키만 사용한다.
 2. Google OAuth 클라이언트의 승인된 리디렉션 URI에 Supabase Google 공급자 화면의 콜백 주소를 등록한다. Google 클라이언트 ID와 비밀 키를 해당 공급자 설정에 저장하고 활성화한다. 테스트 모드라면 파일럿 계정을 허용한다.
 3. [카카오 로그인 설정](https://supabase.com/docs/guides/auth/social-sign-in/auth-kakao)에 따라 Kakao Developers의 카카오 로그인을 활성화하고 공급자에 표시된 콜백 주소를 등록한다. REST API 키와 클라이언트 시크릿을 Supabase Kakao 설정에 넣는다. 닉네임 동의를 설정하고 이메일 수집을 생략하는 경우 Allow users without an email을 켠다. [Google 로그인 설정](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)과 카카오 설정을 각각 검증한다.
 4. Supabase Auth의 Site URL과 허용 리디렉션에 운영 HTTPS 루트 주소를 지정한다. 초대 및 일정 정보는 로그인 전 같은 탭의 sessionStorage에 임시 보관한다. 카카오톡 내장 브라우저에서 로그인이 막히면 기본 브라우저로 링크를 연다.
