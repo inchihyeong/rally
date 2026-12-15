@@ -1,4 +1,16 @@
 :root {
+  --hero-art: url("/volleyball.svg");
+}
+[data-theme="social"] {
+  --hero-art: radial-gradient(
+    circle at 81% 50%,
+    #dbff58 0 8%,
+    #89baff66 8.3% 18%,
+    #8dc7ff33 18.3% 28%,
+    transparent 28.3%
+  );
+}
+:root {
   --blue: #2054df;
   --blue-hover: #163fb8;
   --lime: #dbff58;

@@ -31,7 +31,7 @@
   position: absolute;
   inset: auto 0 0;
   height: 280px;
-  background: url("/court.svg") right bottom / auto 100% no-repeat;
+  background: var(--hero-art) right bottom / auto 100% no-repeat;
   mask-image: linear-gradient(#0000, #000 45%);
   z-index: -1;
 }

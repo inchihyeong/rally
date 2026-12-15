@@ -205,7 +205,7 @@ function sample() {
   return {
     title: "일월화수목금토"[start.getUTCDay()] + "요일 정기 운동",
     start_at: day + "T19:00",
-    place: "망원한강공원 테니스장",
+    place: "한강 실내체육관",
     remind: day + "T12:00",
   };
 }
@@ -221,7 +221,7 @@ export function Preview({ brand, club, event, back }: any) {
     [alarm, setAlarm] = useState(e.remind.slice(11, 16));
   const when = new Date(e.start_at.slice(0, 10) + "T00:00:00Z");
   if (previous) when.setUTCDate(when.getUTCDate() - 1);
-  const title = (club?.name || "한강 테니스 클럽") + " · " + e.title;
+  const title = (club?.name || "한강 배구 동호회") + " · " + e.title;
   const body =
     e.start_at.slice(5, 10).replace("-", "/") +
     " " +

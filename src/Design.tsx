@@ -24,13 +24,14 @@ const palette = [
 ];
 const tokens = getComputedStyle(document.documentElement);
 function Guide() {
+  const [social, changeTheme] = useState(false);
   const [answer, set] = useState(""),
     [closed, close] = useState(false),
-    [title, rename] = useState("화요일 정기 운동");
+    [title, rename] = useState("화요일 정기 배구");
   const counts = [26, 8, 4, 11];
   counts[answer ? options.indexOf(answer) : 3]++;
   return (
-    <div className="guide">
+    <div className="guide" data-theme={social ? "social" : "volleyball"}>
       <header>
         <div className="wrap spread">
           {brand}
@@ -49,7 +50,8 @@ function Guide() {
           <section className="card">
             <div className="hero">
               <div className="line">
-                <span className="badge">D-1</span>다음 운동
+                <span className="badge">D-1</span>
+                {social ? "다음 모임" : "다음 운동"}
               </div>
               <h2>{title.trim() || "운동 제목"}</h2>
               <div className="line">
@@ -58,7 +60,7 @@ function Guide() {
               </div>
               <div className="line">
                 <MapPin />
-                랠리 체육관
+                {social ? "랠리 라운지" : "랠리 체육관"}
               </div>
             </div>
             <div className="inside">
@@ -82,13 +84,23 @@ function Guide() {
           <section className="card pad">
             <strong>01　/　INTERACTION</strong>
             <h3>상태와 입력</h3>
-            <p>
-              운동 제목과 투표 상태를 바꿔 보세요.
-              <br />
-              예시 데이터는 저장되지 않아요.
-            </p>
+            <p>예시 데이터는 저장되지 않아요.</p>
             <label>
-              운동 제목
+              모임 테마
+              <select
+                value={social ? "social" : "volleyball"}
+                onChange={(e) => {
+                  const next = e.target.value === "social";
+                  changeTheme(next);
+                  rename(next ? "화요일 정기 모임" : "화요일 정기 배구");
+                }}
+              >
+                <option value="volleyball">배구</option>
+                <option value="social">일반 모임</option>
+              </select>
+            </label>
+            <label style={{ marginTop: 12 }}>
+              일정 제목
               <input
                 maxLength={40}
                 value={title}
@@ -105,7 +117,8 @@ function Guide() {
                 onClick={() => {
                   set("");
                   close(false);
-                  rename("화요일 정기 운동");
+                  changeTheme(false);
+                  rename("화요일 정기 배구");
                 }}
               >
                 <RotateCcw />
@@ -139,7 +152,7 @@ function Guide() {
             <strong>03　/　TYPE</strong>
             <h3>Pretendard Variable</h3>
             {[
-              ["display", "화요일 정기 운동"],
+              ["display", "화요일 정기 배구"],
               ["heading", "참석 투표"],
               ["body", "운동 전에 참석 여부를 알려주세요."],
             ].map(([k, t]) => (
