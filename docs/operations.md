@@ -4,7 +4,7 @@
 
 ## 1. 데이터베이스와 로그인
 
-1. 저장소의 20261214 SQL 3개는 로컬 체험판용이다. 신규 프로젝트에서 실행하지 않는다. [접근 정책](database/ACCESS.md)을 기준으로 #30에서 v1.2 마이그레이션을 작성하고 #31 로컬 검증 및 별도 승인 후 적용한다. rally 스키마는 API에 노출하지 않는다.
+1. [기존 SQL 3개](../supabase/demo)는 로컬 체험판용이다. 신규 프로젝트에서 실행하지 않는다. [접근 정책](database/ACCESS.md)을 기준으로 작성한 [v1.2 마이그레이션](database/MIGRATION.md)은 #31 로컬 검증 및 별도 승인 후 적용한다. rally 스키마는 API에 노출하지 않는다.
 
    공급자 등록은 DB 구축 전에 가능하다. Google과 Kakao에는 각각 Supabase 공급자 화면의 Callback URL을 복사한다. 로컬 개발 중 Supabase Authentication → URL Configuration의 Redirect URLs에는 `http://127.0.0.1:5173/`를 추가한다. 로그인과 회원가입 모두 앱 루트로 돌아온다. 복귀 후 호출하는 rally_registered가 배포되기 전에는 가입 완료를 검증할 수 없다. 앱에는 공개용 프로젝트 URL과 공개 키만 사용한다.
 2. Google OAuth 클라이언트의 승인된 리디렉션 URI에 Supabase Google 공급자 화면의 콜백 주소를 등록한다. Google 클라이언트 ID와 비밀 키를 해당 공급자 설정에 저장하고 활성화한다. 테스트 모드라면 파일럿 계정을 허용한다.
