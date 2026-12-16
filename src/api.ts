@@ -4,7 +4,8 @@ const {
   VITE_SUPABASE_ANON_KEY: key,
   VITE_VAPID_PUBLIC: vapid,
 } = import.meta.env;
-export const db = url && key ? createClient(url, key) : null;
+const localDemo = import.meta.env.DEV && (!url || !key);
+export const db = localDemo ? null : createClient(url, key);
 export async function api(op: string, p: any) {
   if (db) {
     const { data, error } = await db.rpc("rally_api", { op, p });
