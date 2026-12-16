@@ -92,6 +92,10 @@ try {
     calls.push(rpc);
     if (rpc === "rally_registered") return route.fulfill({ json: registered });
     if (rpc === "my_clubs") return route.fulfill({ json: clubs });
+    if (rpc === "get_club") {
+      assert.equal(request.postDataJSON().p_club, "1");
+      return route.fulfill({ json: clubs[0] });
+    }
     if (rpc === "remove_device")
       return route.fulfill({
         json:
@@ -143,6 +147,13 @@ try {
     "rally_registered",
     "my_clubs",
   ]);
+  await club.click();
+  const detail = page.getByRole("dialog", { name: "모임 상세" });
+  await detail.getByText("저녁 배구 모임").waitFor();
+  await detail.getByText("화요일과 금요일에 만나요.").waitFor();
+  await detail.getByText("회장").waitFor();
+  await detail.getByRole("button", { name: "내 모임으로 돌아가기" }).click();
+  await detail.waitFor({ state: "hidden" });
   await logout.click();
   await page.locator(".social.google").waitFor();
   await page.evaluate((value) => {
