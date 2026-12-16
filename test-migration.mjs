@@ -72,12 +72,25 @@ try {
   const login = async (id) =>
     run(`reset role; set test.uid='${id}'; set role authenticated`);
   const [owner, member, guest] = users;
+  // Hosted Supabase does not grant our internal roles access to auth.
+  await run(
+    "revoke usage on schema auth from rally_identity, rally_member, rally_operator",
+  );
+  for (const role of ["anon", "authenticated", "service_role", "rally_token"]) {
+    await check(
+      `select has_function_privilege('${role}', 'rally.actor()', 'execute')`,
+      false,
+    );
+  }
   for (const id of users) {
     await login(id);
     await check("select public.rally_registered()", false);
     await run("select public.save_profile('test')");
     await check("select public.rally_registered()", true);
   }
+  await run(`set test.jwt='{"is_anonymous":true}'`);
+  await check("select public.rally_registered()", false);
+  await run(`set test.jwt='{}'`);
   await run("reset role");
   await login(owner);
   const { id: club, invite_code: code } = await one(
