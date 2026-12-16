@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ChevronRight, Plus, Users, X } from "lucide-react";
 import { brand } from "./ui";
+import { UpcomingEvents } from "./UpcomingEvents";
 import "./clubs.css";
 
 const roles = { owner: "회장", manager: "운영진", member: "회원" };
@@ -18,7 +19,18 @@ export function ClubHome({ db }: { db: SupabaseClient }) {
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [showInfo, setShowInfo] = useState(false);
+  const params = new URLSearchParams(location.search);
+  const requested = params.get("club");
+  const current = requested
+    ? clubs?.find((club) => club.id === requested)
+    : !params.has("clubs") && clubs?.length === 1
+      ? clubs[0]
+      : null;
+
+  function enter(id: string) {
+    location.assign("/?club=" + encodeURIComponent(id));
+  }
 
   useEffect(() => {
     async function load() {
@@ -50,8 +62,8 @@ export function ClubHome({ db }: { db: SupabaseClient }) {
       p_name: name,
       p_description: description,
     });
-    setSaving(false);
     if (error || !data?.id) {
+      setSaving(false);
       dialog.current?.close();
       setClubs(null);
       setFailure(
@@ -59,12 +71,7 @@ export function ClubHome({ db }: { db: SupabaseClient }) {
       );
       return;
     }
-    setClubs((previous) => [
-      { id: data.id, name, description, role: "owner" },
-      ...(previous ?? []),
-    ]);
-    dialog.current?.close();
-    form.reset();
+    enter(data.id);
   }
 
   async function logout() {
@@ -98,91 +105,125 @@ export function ClubHome({ db }: { db: SupabaseClient }) {
         </div>
       </header>
       <main className="wrap clubHome">
-        <div className="spread title">
-          <h1>내 모임</h1>
-          {clubs && (
-            <button
-              className="primary"
-              onClick={() => {
-                setFormError("");
-                dialog.current?.showModal();
-              }}
-            >
-              <Plus />
-              모임 만들기
-            </button>
-          )}
-        </div>
-        {failure && (
-          <div className="card pad stack" role="alert">
-            {failure}
-            <button onClick={() => location.reload()}>다시 시도</button>
-          </div>
-        )}
-        {!clubs && !failure && <p role="status">모임을 불러오는 중입니다</p>}
-        {clubs?.length === 0 && (
-          <section className="card clubEmpty">
-            <Users size={36} />
-            <h2>아직 활동 중인 모임이 없어요</h2>
-            <p>모임을 만들면 회장으로 등록돼요.</p>
-          </section>
-        )}
-        <div className="clubList" aria-live="polite">
-          {clubs?.map((club) => (
-            <article className="card" key={club.id}>
-              <div className="spread">
-                <h2>
-                  <button
-                    onClick={() => setSelected(club.id)}
-                    aria-haspopup="dialog"
-                  >
-                    {club.name}
-                  </button>
-                </h2>
-                <b>{roles[club.role]}</b>
-                <ChevronRight aria-hidden="true" />
-              </div>
-              {club.description && <p>{club.description}</p>}
-            </article>
-          ))}
-        </div>
-        {selected && (
-          <ClubDetail db={db} id={selected} onClose={() => setSelected(null)} />
-        )}
-        <dialog
-          ref={dialog}
-          aria-labelledby="create-title"
-          onCancel={(event) => {
-            if (saving) event.preventDefault();
-          }}
-        >
-          <article>
-            <div className="spread">
-              <h2 id="create-title">모임 만들기</h2>
-              <button
-                disabled={saving}
-                aria-label="닫기"
-                onClick={() => dialog.current?.close()}
-              >
-                <X />
+        {current ? (
+          <>
+            <div className="spread title">
+              <h1>{current.name}</h1>
+              <button onClick={() => location.assign("/?clubs=all")}>
+                모임 전환
               </button>
             </div>
-            <form onSubmit={create}>
-              <label>
-                모임 이름
-                <input name="name" required maxLength={60} disabled={saving} />
-              </label>
-              <label>
-                모임 소개 (선택)
-                <textarea name="description" rows={3} disabled={saving} />
-              </label>
-              {formError && <p role="alert">{formError}</p>}
-              <button className="primary" disabled={saving}>
-                {saving ? "만드는 중…" : "만들기"}
+            {failure && <p role="alert">{failure}</p>}
+            <div className="spread clubActions">
+              <b>{roles[current.role]}</b>
+              <button onClick={() => setShowInfo(true)} aria-haspopup="dialog">
+                모임 정보 <ChevronRight />
               </button>
-            </form>
-          </article>
-        </dialog>
+            </div>
+            <UpcomingEvents db={db} clubId={current.id} />
+            {showInfo && (
+              <ClubDetail
+                db={db}
+                id={current.id}
+                onClose={() => setShowInfo(false)}
+              />
+            )}
+          </>
+        ) : (
+          <>
+            {requested && clubs && (
+              <p role="alert">
+                해당 모임에 접근할 수 없어요. 내 모임을 확인해 주세요.
+              </p>
+            )}
+            <div className="spread title">
+              <h1>내 모임</h1>
+              {clubs && (
+                <button
+                  className="primary"
+                  onClick={() => {
+                    setFormError("");
+                    dialog.current?.showModal();
+                  }}
+                >
+                  <Plus />
+                  모임 만들기
+                </button>
+              )}
+            </div>
+            {failure && (
+              <div className="card pad stack" role="alert">
+                {failure}
+                <button onClick={() => location.reload()}>다시 시도</button>
+              </div>
+            )}
+            {!clubs && !failure && (
+              <p role="status">모임을 불러오는 중입니다</p>
+            )}
+            {clubs?.length === 0 && (
+              <section className="card clubEmpty">
+                <Users size={36} />
+                <h2>아직 활동 중인 모임이 없어요</h2>
+                <p>모임을 만들면 회장으로 등록돼요.</p>
+              </section>
+            )}
+            <div className="clubList" aria-live="polite">
+              {clubs?.map((club) => (
+                <article className="card" key={club.id}>
+                  <div className="spread">
+                    <h2>
+                      <button onClick={() => enter(club.id)}>
+                        {club.name}
+                      </button>
+                    </h2>
+                    <b>{roles[club.role]}</b>
+                    <ChevronRight aria-hidden="true" />
+                  </div>
+                  {club.description && <p>{club.description}</p>}
+                </article>
+              ))}
+            </div>
+            <dialog
+              ref={dialog}
+              aria-labelledby="create-title"
+              onCancel={(event) => {
+                if (saving) event.preventDefault();
+              }}
+            >
+              <article>
+                <div className="spread">
+                  <h2 id="create-title">모임 만들기</h2>
+                  <button
+                    disabled={saving}
+                    aria-label="닫기"
+                    onClick={() => dialog.current?.close()}
+                  >
+                    <X />
+                  </button>
+                </div>
+                <form onSubmit={create}>
+                  <label>
+                    모임 이름
+                    <input
+                      name="name"
+                      required
+                      maxLength={60}
+                      disabled={saving}
+                    />
+                  </label>
+                  <label>
+                    모임 소개 (선택)
+                    <textarea name="description" rows={3} disabled={saving} />
+                  </label>
+                  {formError && <p role="alert">{formError}</p>}
+                  <button className="primary" disabled={saving}>
+                    {saving ? "만드는 중…" : "만들기"}
+                  </button>
+                </form>
+              </article>
+            </dialog>
+          </>
+        )}
       </main>
     </>
   );
@@ -243,7 +284,7 @@ function ClubDetail({
           <p role="status">모임 정보를 불러오는 중입니다</p>
         )}
         <button className="primary" onClick={() => dialog.current?.close()}>
-          내 모임으로 돌아가기
+          모임 홈으로 돌아가기
         </button>
       </article>
     </dialog>

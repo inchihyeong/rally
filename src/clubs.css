@@ -47,3 +47,13 @@
 .clubHome [role="alert"] {
   color: var(--danger);
 }
+.clubHome {
+  overflow-wrap: anywhere;
+}
+.clubHome .title button {
+  flex-shrink: 0;
+}
+.clubActions {
+  margin: 0 0 20px;
+  color: var(--blue);
+}
