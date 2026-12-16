@@ -17,11 +17,14 @@ Deno.serve(async (request) => {
     env("VAPID_PUBLIC"),
     env("VAPID_PRIVATE"),
   );
+  async function rpc(name: string, args: object) {
+    const { data, error } = await db.rpc(name, args);
+    if (error) throw new Error("Push RPC failed");
+    return data;
+  }
   return Response.json(
-    await dispatch(push, async (name: string, args: object) => {
-      const { data, error } = await db.rpc(name, args);
-      if (error) throw error;
-      return data;
-    }),
+    await dispatch(push, rpc, (token: string) =>
+      rpc("can_send", { p_token: token }),
+    ),
   );
 });

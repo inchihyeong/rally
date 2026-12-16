@@ -1,4 +1,4 @@
-export async function dispatch(push, rpc) {
+export async function dispatch(push, rpc, canSend) {
   const jobs = await rpc("rally_claim", {}),
     sent = [],
     expired = [];
@@ -6,6 +6,7 @@ export async function dispatch(push, rpc) {
     await Promise.all(
       jobs.slice(i, i + 10).map(async ({ sub, ttl, ...data }) => {
         try {
+          if (canSend && !(await canSend(data.token))) return;
           await push.sendNotification(sub, JSON.stringify(data), {
             TTL: ttl,
             urgency: "high",
