@@ -3,8 +3,24 @@
   grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 18px;
 }
-.clubList article {
+.clubList article,
+.clubDetail {
   overflow-wrap: anywhere;
+}
+.clubList article {
+  position: relative;
+}
+.clubList h2 {
+  min-width: 0;
+  flex: 1;
+}
+.clubList button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.clubList button {
+  max-width: 100%;
 }
 .clubList .spread {
   gap: 12px;

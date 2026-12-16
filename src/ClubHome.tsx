@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { Plus, Users, X } from "lucide-react";
+import { ChevronRight, Plus, Users, X } from "lucide-react";
 import { brand } from "./ui";
 import "./clubs.css";
 
@@ -18,6 +18,7 @@ export function ClubHome({ db }: { db: SupabaseClient }) {
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [selected, setSelected] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -130,13 +131,24 @@ export function ClubHome({ db }: { db: SupabaseClient }) {
           {clubs?.map((club) => (
             <article className="card" key={club.id}>
               <div className="spread">
-                <h2>{club.name}</h2>
+                <h2>
+                  <button
+                    onClick={() => setSelected(club.id)}
+                    aria-haspopup="dialog"
+                  >
+                    {club.name}
+                  </button>
+                </h2>
                 <b>{roles[club.role]}</b>
+                <ChevronRight aria-hidden="true" />
               </div>
               {club.description && <p>{club.description}</p>}
             </article>
           ))}
         </div>
+        {selected && (
+          <ClubDetail db={db} id={selected} onClose={() => setSelected(null)} />
+        )}
         <dialog
           ref={dialog}
           aria-labelledby="create-title"
@@ -173,5 +185,67 @@ export function ClubHome({ db }: { db: SupabaseClient }) {
         </dialog>
       </main>
     </>
+  );
+}
+
+function ClubDetail({
+  db,
+  id,
+  onClose,
+}: {
+  db: SupabaseClient;
+  id: string;
+  onClose: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [club, setClub] = useState<Club | null>(null);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    dialog.current?.showModal();
+    const controller = new AbortController();
+    async function load() {
+      const { data, error } = await db
+        .rpc("get_club", { p_club: id })
+        .abortSignal(controller.signal);
+      if (controller.signal.aborted) return;
+      if (error)
+        setMessage(
+          "모임 정보를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
+        );
+      else if (!data) setMessage("이 모임에 더 이상 접근할 수 없어요.");
+      else setClub(data);
+    }
+    load();
+    return () => controller.abort();
+  }, [db, id]);
+
+  return (
+    <dialog ref={dialog} aria-labelledby="detail-title" onClose={onClose}>
+      <article className="stack clubDetail">
+        <div className="spread">
+          <h2 id="detail-title">모임 상세</h2>
+          <button aria-label="닫기" onClick={() => dialog.current?.close()}>
+            <X />
+          </button>
+        </div>
+        {message ? (
+          <p role="alert">{message}</p>
+        ) : club ? (
+          <>
+            <h3>{club.name}</h3>
+            <p>{club.description || "등록된 모임 소개가 없어요."}</p>
+            <div className="spread">
+              내 역할 <strong>{roles[club.role]}</strong>
+            </div>
+          </>
+        ) : (
+          <p role="status">모임 정보를 불러오는 중입니다</p>
+        )}
+        <button className="primary" onClick={() => dialog.current?.close()}>
+          내 모임으로 돌아가기
+        </button>
+      </article>
+    </dialog>
   );
 }
