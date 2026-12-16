@@ -67,6 +67,22 @@ export function ClubHome({ db }: { db: SupabaseClient }) {
   }
 
   async function logout() {
+    // An inactive worker may never resolve navigator.serviceWorker.ready.
+    const worker = await navigator.serviceWorker
+      ?.getRegistration()
+      .catch(() => null);
+    const device = await worker?.pushManager
+      ?.getSubscription()
+      .catch(() => null);
+    if (device) {
+      const result = await db.rpc("remove_device", {
+        p_endpoint: device.endpoint,
+      });
+      if (result.error) {
+        setFailure("알림 기기를 해제하지 못했어요. 다시 로그아웃해 주세요.");
+        return;
+      }
+    }
     const { error } = await db.auth.signOut({ scope: "local" });
     if (error) return setFailure("로그아웃하지 못했어요. 다시 시도해 주세요.");
     location.replace("/login");

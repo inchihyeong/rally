@@ -92,6 +92,11 @@ try {
     calls.push(rpc);
     if (rpc === "rally_registered") return route.fulfill({ json: registered });
     if (rpc === "my_clubs") return route.fulfill({ json: clubs });
+    if (rpc === "remove_device")
+      return route.fulfill({
+        json:
+          request.postDataJSON().p_endpoint === "https://example.test/device",
+      });
     if (rpc === "create_club") {
       const { p_name, p_description } = request.postDataJSON();
       clubs.push({
@@ -140,6 +145,23 @@ try {
   ]);
   await logout.click();
   await page.locator(".social.google").waitFor();
+  await page.evaluate((value) => {
+    localStorage.setItem("sb-rally-auth-token", JSON.stringify(value));
+  }, session);
+  await page.goto(origin);
+  await logout.waitFor();
+  await page.evaluate(() => {
+    navigator.serviceWorker.getRegistration = async () => ({
+      pushManager: {
+        getSubscription: async () => ({
+          endpoint: "https://example.test/device",
+        }),
+      },
+    });
+  });
+  await logout.click();
+  await page.locator(".social.google").waitFor();
+  assert.equal(calls.at(-1), "remove_device");
   console.log(
     "PASS signup, club creation, reload and logout with mock Supabase",
   );

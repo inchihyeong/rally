@@ -52,7 +52,7 @@ npm run build
 
 - 인증 회원은 rally_registered, save_profile, create_club, request_join, review_member, create_event, get_poll, list_unanswered, cast_vote, cancel_vote를 호출한다. 실제 작업은 해당 모임의 역할과 상태로 제한한다.
 - 익명 호출은 rally_click만 허용한다. 성공한 응답은 해당 회원·회차의 남은 기기 토큰도 무효화한다. 테스트에서는 발송 완료 상태의 가상 구독과 토큰을 주입한다.
-- 후속 구현에는 회장 위임·탈퇴·재가입, 장소·반복 규칙 관리, 회차 편집·취소, 기기 등록·해제 및 서버 발송 RPC가 남아 있다. 구현 전에는 해당 API를 열지 않는다. 앱의 기존 통합 RPC와 새 함수는 호환되지 않는다. 기존 cron 및 발송 함수는 연결하지 않는다.
+- [후속 RPC와 검증 절차](RPC.md)에 회원·장소·일정·반복 규칙·발송 계약을 정리했다. 체험판 통합 RPC와 신규 함수는 호환되지 않는다.
 
 ## 복구와 승인 기준
 

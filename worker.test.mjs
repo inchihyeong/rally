@@ -5,6 +5,7 @@ const handlers = {},
   notifications = [],
   opened = [];
 let saved;
+let api = "/api/click";
 vm.runInNewContext(fs.readFileSync("public/sw.js", "utf8"), {
   self: {
     addEventListener: (name, fn) => (handlers[name] = fn),
@@ -19,7 +20,7 @@ vm.runInNewContext(fs.readFileSync("public/sw.js", "utf8"), {
   caches: {
     open: async () => ({
       match: async () => ({
-        json: async () => ({ key: "demo", api: "/api/click" }),
+        json: async () => ({ key: "demo", api }),
       }),
     }),
   },
@@ -53,6 +54,17 @@ for (const action of ["yes", "late", ""]) {
     });
 }
 assert.deepEqual(opened, ["/?club=clubId&event=eventId"]);
+api = "https://rally.invalid/rest/v1/rpc/rally_click";
+for (const action of ["yes", "late"]) {
+  await trigger("notificationclick", {
+    notification: { data, close() {} },
+    action,
+  });
+  assert.deepEqual(saved, {
+    p_token: "ticket",
+    p_answer: action === "yes" ? "attending" : "late",
+  });
+}
 saved = null;
 await trigger("notificationclick", {
   notification: { data: { preview: true }, close() {} },

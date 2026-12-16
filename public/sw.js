@@ -51,7 +51,14 @@ self.addEventListener("notificationclick", (e) => {
               : {}),
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ ticket: d.token, choice }),
+          body: JSON.stringify(
+            api === "/api/click"
+              ? { ticket: d.token, choice }
+              : {
+                  p_token: d.token,
+                  p_answer: e.action === "yes" ? "attending" : "late",
+                },
+          ),
         });
         ok = res.ok && (await res.json()) === true;
       } catch {}

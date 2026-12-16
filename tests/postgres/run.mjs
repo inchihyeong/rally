@@ -17,6 +17,7 @@ import { join } from "node:path";
 import { createServer } from "node:net";
 import { once } from "node:events";
 import { runChecks } from "./checks.mjs";
+import { checkRpcs } from "./rpcs.mjs";
 
 const host = "127.0.0.1";
 const probe = createServer().listen(0, host);
@@ -82,6 +83,7 @@ try {
       "begin;\n" + readFileSync(new URL(file, dir), "utf8") + "\ncommit;",
     );
   }
+  await checkRpcs(db, connect);
   await runChecks(db, connect);
 } finally {
   await Promise.allSettled(clients.map((c) => c.end()));

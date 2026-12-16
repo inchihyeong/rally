@@ -127,6 +127,13 @@ const push = {
   },
 };
 const initial = await rpc("rally_claim");
+const skipped = await dispatch(
+  push,
+  async (name) => (name === "rally_claim" ? initial : null),
+  async () => false,
+);
+assert.equal(skipped.sent, 0);
+assert.equal(ticket, undefined);
 assert.ok(initial.some((job) => job.event === target));
 assert.equal((await rpc("rally_claim")).length, 0);
 await query("update rally.deliveries set retry=now()-interval '1 minute'");
