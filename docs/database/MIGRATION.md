@@ -15,6 +15,15 @@
 
 초기 SQL 다음에 [회원 상태 변경과 회장 무결성](../../supabase/migrations/20261216000200_membership_integrity.sql)을 적용한다. [독립 PostgreSQL 세션 검증 기록](INTEGRITY.md)에서 로컬 결과와 미검증 범위를 확인한다.
 
+## #38 가입 후 내 모임
+
+프론트 배포 전에 [내 모임 조회](../../supabase/migrations/20261216000400_my_clubs.sql)를 적용한다.
+인증 사용자가 인자 없이 호출하는 `public.my_clubs()`는 본인이 활동 중인
+모임의 `id, name, description, role`을 생성일 역순으로 반환한다. 결과가 없으면
+빈 배열을 반환한다. 가입 대기, 정지, 탈퇴한 모임과 초대 코드는 제외한다.
+`public.create_club(p_name, p_description)`은 모임과 활동 회장을 함께 등록한다.
+반환값 중 홈은 id만 사용한다. 생성 응답이 불확실하면 재시도 전에 목록을 다시 조회한다.
+
 ## 재현
 
 저장소 루트에서 의존성을 설치한 상태로 다음 명령을 실행한다.
