@@ -1,7 +1,13 @@
 create role rally_roster nologin noinherit nobypassrls;
+create role rally_club_removal nologin noinherit nobypassrls;
+-- The initial migration returned active_role ownership privileges.
+grant rally_identity to current_user;
+grant execute on function rally.active_role(uuid) to rally_roster, rally_club_removal;
+revoke rally_identity from current_user;
+
 grant rally_roster to current_user;
 grant usage, create on schema rally to rally_roster;
-grant execute on function rally.actor(), rally.active_role(uuid) to rally_roster;
+grant execute on function rally.actor() to rally_roster;
 grant select, update(name,description,invite_code) on rally.clubs to rally_roster;
 grant select, update(role,status,joined_on) on rally.members to rally_roster;
 grant select(id,name,avatar_url) on rally.profiles to rally_roster;
@@ -221,10 +227,8 @@ grant execute on function public.transfer_owner(uuid, uuid) to authenticated;
 revoke create on schema rally from rally_roster;
 revoke rally_roster from current_user;
 
-create role rally_club_removal nologin noinherit nobypassrls;
 grant rally_club_removal to current_user;
 grant usage, create on schema rally to rally_club_removal;
-grant execute on function rally.active_role(uuid) to rally_club_removal;
 grant select(id,name),update(name),delete on rally.clubs to rally_club_removal;
 create policy remove_club on rally.clubs for all to rally_club_removal using (rally.active_role(id)='owner');
 grant select(club_id),delete on rally.events to rally_club_removal;

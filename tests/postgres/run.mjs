@@ -75,6 +75,16 @@ try {
  create table auth.users(id uuid primary key default gen_random_uuid());
  create function auth.uid() returns uuid language sql as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
  create function auth.jwt() returns jsonb language sql as $$select coalesce(current_setting('test.jwt',true),'{}')::jsonb$$;`);
+  // A hosted migration runner can create roles but cannot grant arbitrary
+  // privileges on functions owned by other roles.
+  await db.query(`
+    create role rally_installer createrole;
+    grant create on database postgres to rally_installer;
+    grant usage, create on schema public to rally_installer;
+    grant usage on schema auth to rally_installer;
+    grant references on auth.users to rally_installer;
+    set role rally_installer;
+  `);
   const dir = new URL("../../supabase/migrations/", import.meta.url);
   for (const file of readdirSync(dir)
     .filter((f) => f.endsWith(".sql"))
@@ -83,6 +93,7 @@ try {
       "begin;\n" + readFileSync(new URL(file, dir), "utf8") + "\ncommit;",
     );
   }
+  await db.query("reset role");
   await checkRpcs(db, connect);
   await runChecks(db, connect);
 } finally {
