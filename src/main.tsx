@@ -22,6 +22,7 @@ import {
 import "@fontsource-variable/pretendard/dynamic-subset.css";
 import "./style.css";
 import { Welcome, Preview } from "./Welcome";
+import { ClubHome } from "./ClubHome";
 import { api, db, subscription, enable } from "./api";
 const kst = () => new Date(Date.now() + 32400000).toISOString().slice(0, 19);
 const date = (s: string) => s.slice(0, 10),
@@ -277,25 +278,7 @@ function App() {
       />
     );
   }
-  if (registered && db)
-    return (
-      <main className="center card">
-        {brand}
-        <h2>회원가입이 완료됐어요</h2>
-        <p>모임과 일정은 서비스 준비가 끝나면 확인할 수 있어요.</p>
-        {err && <p role="alert">{err}</p>}
-        <button
-          className="primary"
-          onClick={async () => {
-            const result = await db?.auth.signOut({ scope: "local" });
-            if (result?.error) return fail(result.error);
-            location.replace("/login");
-          }}
-        >
-          로그아웃
-        </button>
-      </main>
-    );
+  if (registered && db) return <ClubHome db={db} />;
   if (!d && login)
     return (
       <Welcome

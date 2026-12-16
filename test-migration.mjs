@@ -72,6 +72,7 @@ try {
   const login = async (id) =>
     run(`reset role; set test.uid='${id}'; set role authenticated`);
   const [owner, member, guest] = users;
+  const myClubs = "select public.my_clubs()";
   // Hosted Supabase does not grant our internal roles access to auth.
   await run(
     "revoke usage on schema auth from rally_identity, rally_member, rally_operator",
@@ -93,20 +94,30 @@ try {
   await run(`set test.jwt='{}'`);
   await run("reset role");
   await login(owner);
+  await check(myClubs, []);
   const { id: club, invite_code: code } = await one(
     "select public.create_club('A')",
   );
+  await check(myClubs, [
+    { id: club, name: "A", description: null, role: "owner" },
+  ]);
   await login(guest);
   await one("select public.create_club('B')");
   await login(member);
   await check("select public.request_join('unknown')", false);
   await check(`select public.request_join('${code}')`, true);
+  await check(myClubs, []);
   const approve = `select public.review_member('${club}','${member}',true)`;
   await check(approve, false);
   await login(guest);
   await check(approve, false);
   await login(owner);
   await check(approve, true);
+  await login(member);
+  await check(myClubs, [
+    { id: club, name: "A", description: null, role: "member" },
+  ]);
+  await login(owner);
   await check(approve, false);
   const create = `select public.create_event('${club}','practice',now()+interval '2 hours',now()-interval '1 hour'`;
   await login(owner);
@@ -155,6 +166,7 @@ try {
   const token = await one(delivery + " '1 hour') returning response_token");
   await run("set role anon");
   await denied("select public.rally_registered()");
+  await denied(myClubs);
   const click = `select public.rally_click('${token}','late')`;
   await check(click, true);
   await check(click, false);

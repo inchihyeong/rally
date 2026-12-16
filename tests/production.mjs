@@ -84,12 +84,24 @@ try {
     localStorage.setItem("sb-rally-auth-token", JSON.stringify(value));
   }, session);
   let registered = false;
+  const clubs = [];
   const calls = [];
   await page.route("https://rally.invalid/rest/v1/rpc/**", (route) => {
     const request = route.request();
     const rpc = new URL(request.url()).pathname.split("/").pop();
     calls.push(rpc);
     if (rpc === "rally_registered") return route.fulfill({ json: registered });
+    if (rpc === "my_clubs") return route.fulfill({ json: clubs });
+    if (rpc === "create_club") {
+      const { p_name, p_description } = request.postDataJSON();
+      clubs.push({
+        id: "1",
+        name: p_name,
+        description: p_description,
+        role: "owner",
+      });
+      return route.fulfill({ json: { id: "1", invite_code: "hidden-code" } });
+    }
     if (rpc === "save_profile" && request.postDataJSON().p_name === "테스트") {
       registered = true;
       return route.fulfill({ status: 204 });
@@ -100,9 +112,20 @@ try {
   await page.locator("input[autocomplete=nickname]").fill(" 테스트 ");
   await page.getByRole("button", { name: "가입 완료" }).click();
   const logout = page.getByRole("button", { name: "로그아웃" });
-  await logout.waitFor();
+  await page.getByText("아직 활동 중인 모임이 없어요").waitFor();
+  await page.getByRole("button", { name: "모임 만들기" }).click();
+  const submit = page.getByRole("button", { name: "만들기", exact: true });
+  await page.getByLabel("모임 이름").fill("   ");
+  await submit.click();
+  await page.getByRole("alert").waitFor();
+  await page.getByLabel("모임 이름").fill(" 저녁 배구 모임 ");
+  await page.getByLabel("모임 소개").fill("화요일과 금요일에 만나요.");
+  await submit.click();
+  const club = page.getByRole("article").filter({ hasText: "저녁 배구 모임" });
+  await club.getByText("회장").waitFor();
+  assert.equal(await page.getByText("hidden-code").count(), 0);
   await page.reload();
-  await logout.waitFor();
+  await club.getByText("화요일과 금요일에 만나요.").waitFor();
   assert.equal(
     await page.evaluate(() => sessionStorage.rallyReturn),
     "?invite=test",
@@ -110,11 +133,16 @@ try {
   assert.deepEqual(calls, [
     "rally_registered",
     "save_profile",
+    "my_clubs",
+    "create_club",
     "rally_registered",
+    "my_clubs",
   ]);
   await logout.click();
   await page.locator(".social.google").waitFor();
-  console.log("PASS signup, returning session and logout with mock Supabase");
+  console.log(
+    "PASS signup, club creation, reload and logout with mock Supabase",
+  );
   assert.deepEqual(demoRequests, []);
 } finally {
   await browser?.close();
