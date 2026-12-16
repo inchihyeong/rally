@@ -87,6 +87,7 @@ function App() {
     [repeat, change] = useState("weekly"),
     [busy, lock] = useState(false),
     [login, auth] = useState(false),
+    [registered, setRegistered] = useState(false),
     [signup, register] = useState<string | null>(null),
     [preview, simulate] = useState(location.pathname === "/preview");
 
@@ -165,7 +166,15 @@ function App() {
         sessionStorage.rallyDemo =
           localStorage.getItem("demo-" + provider) || "owner";
       else if (!sessionStorage.rallyDemo) sessionStorage.rallyDemo = "owner";
-    } else if (name) await api("profile", { name });
+    } else {
+      if (!name) throw Error("이름을 입력해 주세요.");
+      const { error: saveError } = await db.rpc("save_profile", {
+        p_name: name,
+      });
+      if (saveError) throw saveError;
+      setRegistered(true);
+      return;
+    }
     const info = await run("load");
     if (!info) return;
     sessionStorage.removeItem("rallyReturn");
@@ -194,15 +203,17 @@ function App() {
         const { data: known, error: checkError } =
           await db.rpc("rally_registered");
         if (checkError) throw checkError;
-        if (!known) {
+        if (known) {
+          setRegistered(true);
+        } else {
           register(
             session.user.user_metadata.full_name ||
               session.user.user_metadata.name ||
               "",
           );
           auth(true);
-          return;
         }
+        return;
       } else if (
         !sessionStorage.rallyDemo ||
         ["/signup", "/login"].includes(location.pathname)
@@ -266,6 +277,25 @@ function App() {
       />
     );
   }
+  if (registered && db)
+    return (
+      <main className="center card">
+        {brand}
+        <h2>회원가입이 완료됐어요</h2>
+        <p>모임과 일정은 서비스 준비가 끝나면 확인할 수 있어요.</p>
+        {err && <p role="alert">{err}</p>}
+        <button
+          className="primary"
+          onClick={async () => {
+            const result = await db?.auth.signOut({ scope: "local" });
+            if (result?.error) return fail(result.error);
+            location.replace("/login");
+          }}
+        >
+          로그아웃
+        </button>
+      </main>
+    );
   if (!d && login)
     return (
       <Welcome

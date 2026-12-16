@@ -74,6 +74,47 @@ try {
     }
     console.log("PASS OAuth only", origin + path);
   }
+  const session = {
+    access_token: "test-access",
+    refresh_token: "test-refresh",
+    expires_at: Math.floor(Date.now() / 1000) + 3600,
+    user: { id: "test-user", user_metadata: {} },
+  };
+  await page.evaluate((value) => {
+    localStorage.setItem("sb-rally-auth-token", JSON.stringify(value));
+  }, session);
+  let registered = false;
+  const calls = [];
+  await page.route("https://rally.invalid/rest/v1/rpc/**", (route) => {
+    const request = route.request();
+    const rpc = new URL(request.url()).pathname.split("/").pop();
+    calls.push(rpc);
+    if (rpc === "rally_registered") return route.fulfill({ json: registered });
+    if (rpc === "save_profile" && request.postDataJSON().p_name === "테스트") {
+      registered = true;
+      return route.fulfill({ status: 204 });
+    }
+    return route.fulfill({ status: 404 });
+  });
+  await page.goto(origin + "?invite=test");
+  await page.locator("input[autocomplete=nickname]").fill(" 테스트 ");
+  await page.getByRole("button", { name: "가입 완료" }).click();
+  const logout = page.getByRole("button", { name: "로그아웃" });
+  await logout.waitFor();
+  await page.reload();
+  await logout.waitFor();
+  assert.equal(
+    await page.evaluate(() => sessionStorage.rallyReturn),
+    "?invite=test",
+  );
+  assert.deepEqual(calls, [
+    "rally_registered",
+    "save_profile",
+    "rally_registered",
+  ]);
+  await logout.click();
+  await page.locator(".social.google").waitFor();
+  console.log("PASS signup, returning session and logout with mock Supabase");
   assert.deepEqual(demoRequests, []);
 } finally {
   await browser?.close();
