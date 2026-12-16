@@ -46,5 +46,22 @@ npm run test:postgres -- "$deps"
 ## 범위와 남은 검증
 
 - 위 네 명령은 로컬에서 통과했다. 출석 중복, GPS 반경, 중복 수납과 장부 접근 제한은 기존 체험판의 npm test에서만 검증했다. MVP 9개 테이블에는 출석과 수납이 없다.
-- 실제 Supabase 적용은 보류한다. 역할 생성 및 소유권 변경 권한, JWT·PostgREST, Google·Kakao 로그인, 독립 인증 세션 50개를 사용하는 #17, 실제 푸시 발송·재시도·기기 수신은 미검증이다.
-- 적용 승인 이후 대상 환경과 결과를 별도로 기록한다. 독립 DB 세션 시험을 운영 처리량이나 최대 사용자 수 산정에 사용하지 않는다.
+- 독립 DB 세션 시험을 운영 처리량이나 최대 사용자 수 산정에 사용하지 않는다.
+
+## 2026-12-16 · Rally 운영 Supabase 인증 권한 수정 (#42)
+
+초기 두 마이그레이션 적용 후에도 내부 역할에 auth 스키마 USAGE가 없어
+회원가입 확인 중 42501이 발생했다. npm run test:migration에서 해당 권한을
+회수하여 재현했다. 20261216000300_actor_auth_access.sql은 빈 search_path와
+기존 호출 권한을 유지하고 rally.actor()의 JWT 조회만 소유자 권한으로 실행한다.
+
+운영 DB에서 authenticated 역할과 가상 JWT 클레임으로 public.rally_registered()가
+미가입 사용자에게 false를 반환함을 확인하고 트랜잭션을 롤백했다.
+anon의 가입 조회, authenticated의 actor 직접 실행, rally_member의 auth 접근은
+계속 차단된다. 복구 시 후속 마이그레이션에서
+`alter function rally.actor() security invoker;`를 적용하면 이전 권한으로
+돌아가며 동일한 인증 오류가 재발할 수 있다.
+
+로컬 Supabase 전체 스택, 실제 JWT와 PostgREST, Google·카카오 로그인 재시험,
+#17 및 실기기 푸시 검증은 남아 있다. 앱의 rally_api 호출은 프로필 저장 시
+save_profile 등 신규 RPC로 전환해야 한다.
