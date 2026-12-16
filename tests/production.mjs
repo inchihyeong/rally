@@ -92,6 +92,23 @@ try {
     calls.push(rpc);
     if (rpc === "rally_registered") return route.fulfill({ json: registered });
     if (rpc === "my_clubs") return route.fulfill({ json: clubs });
+    if (rpc === "list_venues")
+      return route.fulfill({ json: [{ id: "v", name: "서울 체육관" }] });
+    if (rpc === "list_events") {
+      const events =
+        request.postDataJSON().p_club === "2"
+          ? [
+              {
+                id: "e",
+                title: "금요일 정기 운동",
+                start_at: "2030-01-04T10:00:00Z",
+                venue_id: "v",
+                is_cancelled: false,
+              },
+            ]
+          : [];
+      return route.fulfill({ json: events });
+    }
     if (rpc === "get_club") {
       assert.equal(request.postDataJSON().p_club, "1");
       return route.fulfill({ json: clubs[0] });
@@ -130,30 +147,48 @@ try {
   await page.getByLabel("모임 이름").fill(" 저녁 배구 모임 ");
   await page.getByLabel("모임 소개").fill("화요일과 금요일에 만나요.");
   await submit.click();
-  const club = page.getByRole("article").filter({ hasText: "저녁 배구 모임" });
-  await club.getByText("회장").waitFor();
+  const home = page.getByRole("heading", { name: "저녁 배구 모임", level: 1 });
+  await home.waitFor();
+  await page.getByText("예정된 운동이 없어요").waitFor();
   assert.equal(await page.getByText("hidden-code").count(), 0);
-  await page.reload();
-  await club.getByText("화요일과 금요일에 만나요.").waitFor();
+  await page.goto(origin);
+  await home.waitFor();
   assert.equal(
     await page.evaluate(() => sessionStorage.rallyReturn),
     "?invite=test",
   );
-  assert.deepEqual(calls, [
+  assert.deepEqual(calls.slice(0, 4), [
     "rally_registered",
     "save_profile",
     "my_clubs",
     "create_club",
-    "rally_registered",
-    "my_clubs",
   ]);
-  await club.click();
+  await page.getByRole("button", { name: "모임 정보" }).click();
   const detail = page.getByRole("dialog", { name: "모임 상세" });
   await detail.getByText("저녁 배구 모임").waitFor();
   await detail.getByText("화요일과 금요일에 만나요.").waitFor();
   await detail.getByText("회장").waitFor();
-  await detail.getByRole("button", { name: "내 모임으로 돌아가기" }).click();
+  await detail.getByRole("button", { name: "모임 홈으로 돌아가기" }).click();
   await detail.waitFor({ state: "hidden" });
+  const switchClub = page.getByRole("button", { name: "모임 전환" });
+  await switchClub.click();
+  await page.getByRole("button", { name: "저녁 배구 모임" }).waitFor();
+  clubs.push({
+    id: "2",
+    name: "주말 배구 모임",
+    role: "member",
+    description: null,
+  });
+  await page.goto(origin);
+  await page.getByRole("button", { name: "주말 배구 모임" }).click();
+  await page.getByText("금요일 정기 운동").waitFor();
+  await page.reload();
+  await page.getByText("서울 체육관").waitFor();
+  clubs.pop();
+  await page.reload();
+  await page.getByText(/해당 모임에 접근/).waitFor();
+  await page.getByRole("button", { name: "저녁 배구 모임" }).click();
+  await home.waitFor();
   await logout.click();
   await page.locator(".social.google").waitFor();
   await page.evaluate((value) => {
