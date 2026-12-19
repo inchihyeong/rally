@@ -22,6 +22,7 @@ import {
 import "@fontsource-variable/pretendard/dynamic-subset.css";
 import "./style.css";
 import { Welcome, Preview } from "./Welcome";
+import { LinkDestination, pendingLink } from "./LinkDestination";
 import { ClubHome } from "./ClubHome";
 import { api, db, subscription, enable } from "./api";
 const kst = () => new Date(Date.now() + 32400000).toISOString().slice(0, 19);
@@ -36,6 +37,7 @@ const short = (s: string) =>
 const sum = (list: any[], fn: any) => list.reduce((a, x) => a + fn(x), 0);
 const tabs = ["홈", "일정", "회원", "내 정보"],
   navIcons = [House, CalendarDays, Users, CircleUserRound];
+const link = db ? pendingLink() : null;
 const params = new URLSearchParams(
   location.search || sessionStorage.getItem("rallyReturn") || "",
 );
@@ -189,7 +191,7 @@ function App() {
   }
   useEffect(() => {
     async function start() {
-      if (params.has("event") || params.has("invite"))
+      if (!db && (params.has("event") || params.has("invite")))
         sessionStorage.setItem("rallyReturn", "?" + params.toString());
       if (db) {
         const {
@@ -278,7 +280,12 @@ function App() {
       />
     );
   }
-  if (registered && db) return <ClubHome db={db} />;
+  if (registered && db)
+    return link ? (
+      <LinkDestination db={db} link={link} />
+    ) : (
+      <ClubHome db={db} />
+    );
   if (!d && login)
     return (
       <Welcome
