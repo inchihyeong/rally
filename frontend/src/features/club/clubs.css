@@ -1,0 +1,63 @@
+.clubList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 18px;
+}
+.clubList article,
+.clubDetail {
+  overflow-wrap: anywhere;
+}
+.clubList article {
+  position: relative;
+}
+.clubList h2 {
+  min-width: 0;
+  flex: 1;
+}
+.clubList button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.clubList button {
+  max-width: 100%;
+}
+.clubList .spread {
+  gap: 12px;
+}
+.clubList b {
+  flex: none;
+  background: var(--blue-soft);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 14px;
+}
+.clubEmpty {
+  padding: 64px 16px;
+  text-align: center;
+}
+.clubEmpty svg,
+.clubList b {
+  color: var(--blue);
+}
+.clubHome p {
+  white-space: pre-wrap;
+  color: var(--gray);
+}
+.clubHome [role="alert"] {
+  color: var(--danger);
+}
+.clubHome {
+  overflow-wrap: anywhere;
+}
+.clubHome .title button {
+  flex-shrink: 0;
+}
+.clubActions {
+  margin: 0 0 20px;
+  color: var(--blue);
+}
+
+.clubHome > section.card.pad {
+  margin-block: 18px;
+}

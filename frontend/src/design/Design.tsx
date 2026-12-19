@@ -9,9 +9,9 @@ import {
   LockKeyholeOpen,
 } from "lucide-react";
 import "@fontsource-variable/pretendard/dynamic-subset.css";
-import "./style.css";
+import "../shared/styles/global.css";
 import "./design.css";
-import { brand, options, VoteChoices, VoteBar } from "./ui";
+import { brand, options, VoteChoices, VoteBar } from "../ui";
 const palette = [
   ["blue", "참석 · 주요 행동"],
   ["lime", "강조"],

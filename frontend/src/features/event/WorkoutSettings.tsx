@@ -13,6 +13,7 @@ import {
   type Rule,
   type Editor,
 } from "./WorkoutFields";
+import "./workouts.css";
 const minutes = (time: string) =>
   Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
 

@@ -12,7 +12,7 @@ import {
   Clock3,
   Eye,
 } from "lucide-react";
-import { db, sw } from "./api";
+import { db, sw } from "../../api";
 import "./welcome.css";
 
 type Provider = "google" | "kakao";

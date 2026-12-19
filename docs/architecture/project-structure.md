@@ -46,23 +46,23 @@ rally/
 
 ### 웹 앱
 
-[#66](https://github.com/inchihyeong/rally/issues/66)에서 HTML, Vite·TypeScript 설정, `src`, `public`을 `frontend/` 아래로 이동했다. 표의 상단 네 항목은 이동 전후 경로다. 나머지 소스 항목은 `frontend/` 기준으로 왼쪽이 현재 위치이고 오른쪽이 6단계 목표다.
+[#66](https://github.com/inchihyeong/rally/issues/66)에서 웹 루트를 `frontend/`로 옮기고 [#68](https://github.com/inchihyeong/rally/issues/68)에서 소스와 스타일을 기능별로 배치했다. 아래 오른쪽 경로는 모두 `frontend/` 기준이다.
 
-| 현재 경로 | 목표 경로 |
+| 이전 경로 | 현재 위치 |
 |---|---|
 | `index.html`, `design.html`, `tsconfig.json`, `vite.config.mjs` | 같은 이름으로 `frontend/` 바로 아래 |
 | `public/192.png`, `public/512.png` | `public/icons/` |
 | `public/court.svg`, `public/volleyball.svg` | `public/images/` |
 | `public/sw.js`, `public/manifest.webmanifest`, `public/_headers` | `public/`에서 이름 유지 |
-| `src/LinkDestination.tsx` | `src/app/`에서 초대와 일정 진입 처리 |
-| `src/Welcome.tsx`, `src/welcome.css` | `src/features/auth/` |
-| `src/ClubHome.tsx`, `src/clubs.css` | `src/features/club/` |
-| `src/Membership.tsx` | `src/features/member/` |
-| `src/UpcomingEvents.tsx` | `src/features/event/` |
-| `src/Design.tsx`, `src/design.css` | `src/design/` |
-| `src/style.css`, `src/tokens.css` | `src/shared/styles/global.css`, `src/shared/styles/tokens.css` |
+| `src/LinkDestination.tsx` | [src/app/](../../frontend/src/app)에서 초대와 일정 진입 처리 |
+| `src/Welcome.tsx`, `src/welcome.css` | [src/features/auth/](../../frontend/src/features/auth) |
+| `src/ClubHome.tsx`, `src/clubs.css` | [src/features/club/](../../frontend/src/features/club) |
+| `src/Membership.tsx` | [src/features/member/](../../frontend/src/features/member) |
+| `src/UpcomingEvents.tsx`, `src/WorkoutSettings.tsx`, `src/WorkoutFields.tsx` | [src/features/event/](../../frontend/src/features/event) |
+| `src/Design.tsx`, `src/design.css` | [src/design/](../../frontend/src/design) |
+| `src/style.css`, `src/tokens.css` | [src/shared/styles/](../../frontend/src/shared/styles)의 `global.css`, `tokens.css` |
 
-[운동 설정 PR #61](https://github.com/inchihyeong/rally/pull/61)의 `WorkoutSettings.tsx`와 `WorkoutFields.tsx`는 기준 커밋 이후 추가됐다. 6단계에서 `features/event/`에 함께 배치하고 `clubs.css`의 운동 설정 전용 스타일도 같은 기능으로 옮긴다.
+운동 설정 전용 스타일은 [workouts.css](../../frontend/src/features/event/workouts.css)에서 관리한다. 모임 홈과 초대 화면이 함께 사용하는 레이아웃은 [clubs.css](../../frontend/src/features/club/clubs.css)에 둔다. `main.tsx`, `api.ts`, `ui.tsx`는 7단계 전까지 `frontend/src/`에 유지한다.
 
 ### 핵심 파일 분리
 
