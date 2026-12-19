@@ -89,6 +89,8 @@ Supabase CLI는 이동 후 `backend/`를 작업 기준으로 검증한다. 기�
 
 ### 테스트와 문서
 
+[#64](https://github.com/inchihyeong/rally/issues/64)에서 테스트 이동을 반영했다. 아래 테스트 항목의 왼쪽은 이전 경로, 오른쪽은 현재 경로다. 루트 npm 명령과 화면 캡처 위치 `screens/`는 유지한다. [PostgreSQL 전용 의존성 설치](../database/INTEGRITY.md)는 별도로 진행한다.
+
 | 현재 경로 | 목표 경로 |
 |---|---|
 | `worker.test.mjs` | `tests/frontend/service-worker.test.mjs` |

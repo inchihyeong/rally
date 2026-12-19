@@ -1,4 +1,4 @@
-import { open, call } from "./db.mjs";
+import { open, call } from "../../db.mjs";
 import { gzipSync } from "node:zlib";
 const db = await open();
 const { club, members } = await call(db, "load");

@@ -4,12 +4,14 @@ import fs from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 
 const db = new PGlite();
-const dir = "supabase/migrations";
+const dir = new URL("../../supabase/migrations/", import.meta.url);
 const files = fs
   .readdirSync(dir)
   .filter((f) => f.endsWith(".sql"))
   .sort();
-const sql = files.map((f) => fs.readFileSync(dir + "/" + f, "utf8")).join("\n");
+const sql = files
+  .map((f) => fs.readFileSync(new URL(f, dir), "utf8"))
+  .join("\n");
 const one = async (query, args = []) =>
   Object.values((await db.query(query, args)).rows[0])[0];
 const run = (s) => db.exec(s);
@@ -41,7 +43,10 @@ try {
     "select count(*)::int from pg_constraint where connamespace='rally'::regnamespace and contype='f'",
     15,
   );
-  const spec = fs.readFileSync("docs/database/mvp.dbml", "utf8");
+  const spec = fs.readFileSync(
+    new URL("../../docs/database/mvp.dbml", import.meta.url),
+    "utf8",
+  );
   let count = 0;
   for (const [, table, body] of spec.matchAll(
     /Table rally\.(\w+) \{([\s\S]*?)\n\}/g,
@@ -207,7 +212,7 @@ try {
     e.code,
     e.where,
     e.position && sql.slice(e.position - 80, Number(e.position) + 80),
-    e.stack.split("\n").filter((s) => s.includes("test-migration")),
+    e.stack.split("\n").filter((s) => s.includes("migration.test.mjs")),
   );
   process.exitCode = 1;
 } finally {

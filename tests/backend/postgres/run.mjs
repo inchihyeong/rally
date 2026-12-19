@@ -85,7 +85,7 @@ try {
     grant references on auth.users to rally_installer;
     set role rally_installer;
   `);
-  const dir = new URL("../../supabase/migrations/", import.meta.url);
+  const dir = new URL("../../../supabase/migrations/", import.meta.url);
   for (const file of readdirSync(dir)
     .filter((f) => f.endsWith(".sql"))
     .sort()) {

@@ -6,7 +6,8 @@ const handlers = {},
   opened = [];
 let saved;
 let api = "/api/click";
-vm.runInNewContext(fs.readFileSync("public/sw.js", "utf8"), {
+const workerPath = new URL("../../public/sw.js", import.meta.url);
+vm.runInNewContext(fs.readFileSync(workerPath, "utf8"), {
   self: {
     addEventListener: (name, fn) => (handlers[name] = fn),
     registration: {
