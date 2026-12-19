@@ -116,10 +116,18 @@ try {
       decisions.push(request.postDataJSON());
       return route.fulfill({ json: true });
     }
-    if (rpc === "preview_invite") {
+    if (rpc === "invite_status") {
       return route.fulfill({
         json:
-          request.postDataJSON().p_code === "test" ? "초대 테스트 모임" : null,
+          request.postDataJSON().p_code === "test"
+            ? {
+                name: "초대 테스트 모임",
+                status: applied ? "pending" : "eligible",
+                club_id: null,
+              }
+            : request.postDataJSON().p_code === "joined"
+              ? { name: "주말 배구 모임", status: "active", club_id: "2" }
+              : null,
       });
     }
     if (rpc === "get_poll") {
@@ -188,6 +196,10 @@ try {
   assert.equal(page.url(), origin);
   await page.getByRole("button", { name: "가입 신청", exact: true }).click();
   await page.getByText(/승인 대기 중/).waitFor();
+  await page.goto(origin + "?invite=test");
+  await page.getByText(/이미 가입을 신청/).waitFor();
+  const apply = page.getByRole("button", { name: "가입 신청", exact: true });
+  assert.equal(await apply.count(), 0);
   await page.getByText("내 모임 보기").click();
   const logout = page.getByRole("button", { name: "로그아웃" });
   await page.getByText("승인 대기", { exact: true }).waitFor();
@@ -210,11 +222,13 @@ try {
     await page.evaluate(() => sessionStorage.rallyReturn),
     undefined,
   );
-  assert.deepEqual(calls.slice(0, 8), [
+  assert.deepEqual(calls.slice(0, 10), [
     "rally_registered",
     "save_profile",
-    "preview_invite",
+    "invite_status",
     "request_join",
+    "rally_registered",
+    "invite_status",
     "rally_registered",
     "my_clubs",
     "my_memberships",
@@ -275,6 +289,14 @@ try {
   await page.reload();
   await page.getByText("서울 체육관").waitFor();
   assert.equal(await page.getByText("가입 관리").count(), 0);
+  await page.goto(origin + "?invite=joined");
+  await page.getByText("이미 가입한 모임이에요.").waitFor();
+  assert.equal(await apply.count(), 0);
+  await page.screenshot({ path: "screens/already-joined.png" });
+  await page.getByText("모임 홈으로 가기").click();
+  await page.getByText("서울 체육관").waitFor();
+  assert.equal(new URL(page.url()).searchParams.get("club"), "2");
+  assert.equal(calls.filter((c) => c === "request_join").length, 1);
   clubs.pop();
   await page.reload();
   await page.getByText(/해당 모임에 접근/).waitFor();

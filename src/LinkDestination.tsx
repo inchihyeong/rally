@@ -33,6 +33,12 @@ export function pendingLink() {
   );
 }
 
+type Invitation = {
+  name: string;
+  status: "active" | "pending" | "inactive" | "eligible";
+  club_id: string | null;
+};
+
 type Poll = {
   title: string;
   start_at: string;
@@ -48,7 +54,7 @@ export function LinkDestination({
   db: SupabaseClient;
   link: NonNullable<ReturnType<typeof destination>>;
 }) {
-  const [name, setName] = useState("");
+  const [invitation, setInvitation] = useState<Invitation | null>(null);
   const [poll, setPoll] = useState<Poll | null>(null);
   const [failure, setFailure] = useState("");
   const [attempt, retry] = useState(0);
@@ -65,14 +71,14 @@ export function LinkDestination({
         : "일정이 없거나 접근 권한이 없어요.";
       if (!value.trim()) return setFailure(invalid);
       const request = invite
-        ? db.rpc("preview_invite", { p_code: value })
+        ? db.rpc("invite_status", { p_code: value })
         : db.rpc("get_poll", { p_event: value });
       const { data, error } = await request.abortSignal(controller.signal);
       if (controller.signal.aborted) return;
       if (error && error.code !== "22P02")
         setFailure("정보를 불러오지 못했어요. 연결을 확인해 주세요.");
       else if (!data) setFailure(invalid);
-      else if (invite) setName(data);
+      else if (invite) setInvitation(data);
       else setPoll(data);
     }
     load();
@@ -89,10 +95,30 @@ export function LinkDestination({
             <p role="alert">{failure}</p>
             <button onClick={() => retry(attempt + 1)}>다시 시도</button>
           </>
-        ) : name ? (
+        ) : invitation ? (
           <>
-            <h2>{name}</h2>
-            <JoinRequest db={db} code={value} />
+            <h2>{invitation.name}</h2>
+            {invitation.status === "active" && invitation.club_id ? (
+              <>
+                <p>이미 가입한 모임이에요.</p>
+                <button
+                  className="primary"
+                  onClick={() =>
+                    location.replace(
+                      "/?club=" + encodeURIComponent(invitation.club_id!),
+                    )
+                  }
+                >
+                  모임 홈으로 가기
+                </button>
+              </>
+            ) : invitation.status === "pending" ? (
+              <p>이미 가입을 신청했어요. 승인 대기 중이에요.</p>
+            ) : invitation.status === "eligible" ? (
+              <JoinRequest db={db} code={value} />
+            ) : (
+              <p>현재 가입을 신청할 수 없어요. 회장에게 문의해 주세요.</p>
+            )}
           </>
         ) : poll ? (
           <>
@@ -121,7 +147,7 @@ export function LinkDestination({
         )}
       </section>
       <button
-        className="primary"
+        className={invitation?.status === "active" ? "" : "primary"}
         onClick={() => location.replace("/?clubs=all")}
       >
         내 모임 보기

@@ -8,6 +8,7 @@
 |---|---|---|
 | get_club | club | 활동 모임의 id, name, description, role 또는 null |
 | list_members | club | id, name, avatar_url, role, status 배열. 활동 회원에게 활동 명단, 운영진 이상에게 신청·정지까지 제공 |
+| [invite_status](../../supabase/migrations/20261219000100_invite_status.sql) | code | 본인 기준 name, status(active·pending·inactive·eligible), club_id(활동 회원만). 무효 초대는 null. 초대 화면 배포 전 20261219000100 적용 |
 | preview_invite | code | 유효한 초대의 모임명 또는 null |
 | my_memberships | 없음 | 본인 신청·정지 상태 배열. 신청 중에만 모임명 포함 |
 | request_join | code | 탈퇴·거절 후 일반 회원으로 재신청 가능. 정지 중 불가 |

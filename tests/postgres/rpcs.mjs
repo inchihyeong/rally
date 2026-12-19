@@ -33,8 +33,20 @@ export async function checkRpcs(db, connect) {
   const code = await a("rotate_invite($1)", id);
   assert.notEqual(code, invite_code);
   assert.equal(await b("preview_invite($1)", code), "updated");
+  await assert.rejects(anon("invite_status($1)", code), { code: "42501" });
+  assert.equal(await b("invite_status($1)", invite_code), null);
+  async function status(expected) {
+    assert.deepEqual(await b("invite_status($1)", code), {
+      name: "updated",
+      status: expected,
+      club_id: expected === "active" ? id : null,
+    });
+  }
+  await status("eligible");
+  assert.equal((await a("invite_status($1)", code)).club_id, id);
   assert.equal(await b("request_join($1)", invite_code), false);
   assert.equal(await b("request_join($1)", code), true);
+  await status("pending");
   assert.deepEqual(await b("my_memberships()"), [
     { id, status: "pending", name: "updated" },
   ]);
@@ -42,13 +54,16 @@ export async function checkRpcs(db, connect) {
   assert.equal(await b("request_join($1)", code), true);
   assert.equal(await outsider("review_member($1,$2,true)", id, member), false);
   assert.equal(await a("review_member($1,$2,false)", id, member), true);
+  await status("eligible");
   assert.deepEqual(await b("my_memberships()"), []);
   assert.equal(await a("review_member($1,$2,true)", id, member), false);
   assert.equal(await b("request_join($1)", code), true);
   assert.equal(await a("review_member($1,$2,true)", id, member), true);
   assert.equal(await b("get_invite($1)", id), null);
+  await status("active");
   assert.equal(await a("leave_club($1)", id), false);
   assert.equal(await a("set_member_active($1,$2,false)", id, member), true);
+  await status("inactive");
   assert.equal(await b("request_join($1)", code), false);
   assert.equal(await a("set_member_active($1,$2,true)", id, member), true);
   assert.equal(await b("leave_club($1)", id), true);
