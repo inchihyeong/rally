@@ -1,13 +1,18 @@
 import express from "express";
 import { createServer } from "vite";
-import { open, call } from "./db.mjs";
-import { dispatch } from "./supabase/functions/_shared/dispatch.mjs";
+import { open, call } from "../demo/db.mjs";
+import { dispatch } from "../../supabase/functions/_shared/dispatch.mjs";
 import * as push from "web-push";
 import fs from "node:fs";
-const db = await open("./.demo-v3");
-if (!fs.existsSync(".keys"))
-  fs.writeFileSync(".keys", JSON.stringify(push.generateVAPIDKeys()));
-const keys = JSON.parse(fs.readFileSync(".keys"));
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const db = await open(join(root, ".demo-v3"));
+const keyPath = join(root, ".keys");
+if (!fs.existsSync(keyPath))
+  fs.writeFileSync(keyPath, JSON.stringify(push.generateVAPIDKeys()));
+const keys = JSON.parse(fs.readFileSync(keyPath, "utf8"));
 push.setVapidDetails(
   "mailto:demo@example.com",
   keys.publicKey,
@@ -55,6 +60,7 @@ const rpc = async (name, args) =>
     : db.query("select rally_ack($1,$2)", [args.sent, args.expired]);
 setInterval(() => dispatch(push, rpc).catch(console.error), 60000);
 const vite = await createServer({
+  root,
   server: {
     middlewareMode: true,
     watch: { ignored: ["**/.demo*/**", "**/screens/**"] },

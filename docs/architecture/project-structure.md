@@ -77,6 +77,8 @@ rally/
 
 ### 서버·운영·개발 도구
 
+[#65](https://github.com/inchihyeong/rally/issues/65)에서 개발 서버와 체험 DB를 이동했다. 아래 두 tools 항목은 오른쪽 경로를 사용한다. 루트에서 `npm run dev`를 실행하면 [개발 서버](../../tools/dev/server.mjs)가 루트의 `.demo-v3`와 `.keys`를 사용한다. [체험 DB 모듈](../../tools/demo/db.mjs)은 새 DB에만 [체험 SQL](../../tools/demo/migrations)을 파일명 순서대로 적용한다.
+
 | 현재 경로 | 목표 경로 | 지킬 사항 |
 |---|---|---|
 | `supabase/migrations/` | `backend/supabase/migrations/` | 적용된 SQL의 이름·순서·내용 유지. 스키마 변경은 새 마이그레이션으로 관리 |
