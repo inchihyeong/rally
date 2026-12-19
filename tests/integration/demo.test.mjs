@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { open, call, owner } from "../../db.mjs";
+import { open, call, owner } from "../../tools/demo/db.mjs";
 import { PGlite } from "@electric-sql/pglite";
 import { dispatch } from "../../supabase/functions/_shared/dispatch.mjs";
 const db = await open();

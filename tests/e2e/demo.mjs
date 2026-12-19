@@ -1,5 +1,5 @@
 import { chromium } from "playwright";
-import { open, call } from "../../db.mjs";
+import { open, call } from "../../tools/demo/db.mjs";
 import fs from "node:fs";
 fs.mkdirSync("screens", { recursive: true });
 const browser = await chromium.launch({ channel: "msedge" });
