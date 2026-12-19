@@ -86,6 +86,9 @@ try {
   let registered = false;
   const clubs = [];
   const calls = [];
+  const venues = [],
+    rules = [],
+    sessions = [];
   const decisions = [];
   let applied = false;
   await page.route("https://rally.invalid/rest/v1/rpc/**", (route) => {
@@ -137,6 +140,62 @@ try {
       });
     }
     if (rpc === "my_clubs") return route.fulfill({ json: clubs });
+    const body = request.postDataJSON();
+    if (rpc === "save_venue") {
+      venues.push({
+        id: "gym",
+        name: body.p_name,
+        latitude: body.p_latitude,
+        longitude: body.p_longitude,
+        is_active: true,
+        is_primary: body.p_primary,
+      });
+      return route.fulfill({ json: "gym" });
+    }
+    if (rpc === "list_rules") return route.fulfill({ json: rules });
+    if (rpc === "save_rule") {
+      rules[0] = {
+        id: "weekly",
+        is_active: true,
+        venue_id: body.p_venue,
+        schedule_spec: {
+          title: body.p_title,
+          capacity: body.p_capacity,
+          days: body.p_days,
+        },
+      };
+      return route.fulfill({ json: "weekly" });
+    }
+    if (rpc === "stop_rule") {
+      rules[0].is_active = false;
+      return route.fulfill({ json: true });
+    }
+    if (rpc === "save_event") {
+      Object.assign(sessions[0], {
+        title: body.p_title,
+        capacity: body.p_capacity,
+      });
+      return route.fulfill({ json: body.p_event === "once" });
+    }
+    if (rpc === "cancel_event") {
+      sessions.pop();
+      return route.fulfill({ json: body.p_event === "once" });
+    }
+    if (rpc === "create_event") {
+      sessions.push({
+        id: "once",
+        title: body.p_title,
+        venue_id: body.p_venue,
+        start_at: body.p_start,
+        vote_deadline_at: body.p_deadline,
+        remind_at: body.p_remind,
+      });
+      return route.fulfill({ json: "once" });
+    }
+    if (rpc === "list_events" && body.p_club === "1")
+      return route.fulfill({ json: sessions });
+    if (rpc === "list_venues" && body.p_club === "1")
+      return route.fulfill({ json: venues });
     if (rpc === "list_venues")
       return route.fulfill({ json: [{ id: "v", name: "서울 체육관" }] });
     if (rpc === "list_events") {
@@ -260,6 +319,65 @@ try {
   await page.reload();
   await page.getByText("가입 신청 확인").waitFor();
   assert.equal(await page.getByText("초대 링크 복사").count(), 0);
+  await page.getByRole("button", { name: "장소·운동일 설정" }).click();
+  const settingsDialog = page.getByRole("dialog", { name: "장소·운동일 설정" });
+  const clickSetting = (name) =>
+    settingsDialog.getByRole("button", { name, exact: true }).click();
+  const input = (name) => settingsDialog.locator('[name="' + name + '"]');
+  await clickSetting("장소 추가");
+  await input("name").fill("한강 체육관");
+  await input("lat").fill("37.5");
+  await input("lng").fill("127");
+  await clickSetting("저장하기");
+  await settingsDialog.getByText("한강 체육관 · 대표").waitFor();
+  assert.equal(venues[0].latitude, 37.5);
+  await clickSetting("정기 운동 추가");
+  await clickSetting("저장하기");
+  await settingsDialog.getByText("운동 요일을 선택해 주세요.").waitFor();
+  for (const day of ["화", "금", "일"])
+    await settingsDialog.getByText(day, { exact: true }).click();
+  await input("start7").fill("09:00");
+  await clickSetting("저장하기");
+  await settingsDialog.getByText(/일요일 알림/).waitFor();
+  await input("before7").selectOption("1");
+  await input("early5").fill("30");
+  await clickSetting("저장하기");
+  await settingsDialog.getByText("화 19:00 · 금 19:00 · 일 09:00").waitFor();
+  assert.equal(rules[0].venue_id, "gym");
+  assert.equal(rules[0].schedule_spec.days[5].early, 30);
+  assert.equal(rules[0].schedule_spec.days[7].days_before, 1);
+  assert.ok(
+    await settingsDialog.evaluate((d) => d.scrollWidth <= d.clientWidth),
+  );
+  await page.screenshot({ path: "screens/workout-settings.png" });
+  await clickSetting("반복 수정");
+  assert.equal(await input("start7").inputValue(), "09:00");
+  await settingsDialog.evaluate((d) => (d.scrollTop = 0));
+  await page.screenshot({ path: "screens/workout-days.png" });
+  await clickSetting("뒤로");
+  page.once("dialog", (dialog) => dialog.accept());
+  await clickSetting("반복 중지");
+  await settingsDialog.getByText("수정 후 재개").waitFor();
+  await clickSetting("하루 운동 추가");
+  await input("title").fill("주말 연습");
+  await input("start").fill("2099-01-01T14:00");
+  await input("remind").fill("2099-01-01T09:00");
+  await clickSetting("저장하기");
+  await settingsDialog.getByText("운동 일정을 저장했어요.").waitFor();
+  assert.equal(sessions[0].vote_deadline_at, "2099-01-01T14:00+09:00");
+  await clickSetting("닫기");
+  await page.getByRole("heading", { name: "주말 연습" }).waitFor();
+  await page.getByRole("button", { name: "장소·운동일 설정" }).click();
+  await clickSetting("일정 수정");
+  assert.equal(await input("start").inputValue(), "2099-01-01T14:00");
+  await input("title").fill("주말 운동");
+  await clickSetting("저장하기");
+  await settingsDialog.getByText("주말 운동").waitFor();
+  page.once("dialog", (dialog) => dialog.accept());
+  await clickSetting("일정 취소");
+  await settingsDialog.getByText("일정을 취소했어요.").waitFor();
+  await clickSetting("닫기");
+  await page.getByText("예정된 운동이 없어요").waitFor();
   const switchClub = page.getByRole("button", { name: "모임 전환" });
   await switchClub.click();
   await page.getByRole("button", { name: "저녁 배구 모임" }).waitFor();
@@ -275,6 +393,10 @@ try {
   await page.reload();
   await page.getByText("서울 체육관").waitFor();
   assert.equal(await page.getByText("가입 관리").count(), 0);
+  assert.equal(
+    await page.getByRole("button", { name: "장소·운동일 설정" }).count(),
+    0,
+  );
   clubs.pop();
   await page.reload();
   await page.getByText(/해당 모임에 접근/).waitFor();

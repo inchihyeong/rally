@@ -4,6 +4,7 @@ import { ChevronRight, Plus, Users, X } from "lucide-react";
 import { brand } from "./ui";
 import { UpcomingEvents } from "./UpcomingEvents";
 import { MyRequests, MembershipReview } from "./Membership";
+import { WorkoutSettings } from "./WorkoutSettings";
 import "./clubs.css";
 
 const roles = { owner: "회장", manager: "운영진", member: "회원" };
@@ -15,6 +16,7 @@ type Club = {
 };
 
 export function ClubHome({ db }: { db: SupabaseClient }) {
+  const [revision, refresh] = useState(0);
   const [clubs, setClubs] = useState<Club[] | null>(null);
   const [failure, setFailure] = useState("");
   const [formError, setFormError] = useState("");
@@ -121,7 +123,14 @@ export function ClubHome({ db }: { db: SupabaseClient }) {
                 모임 정보 <ChevronRight />
               </button>
             </div>
-            <UpcomingEvents db={db} clubId={current.id} />
+            {(current.role === "owner" || current.role === "manager") && (
+              <WorkoutSettings
+                db={db}
+                club={current.id}
+                refresh={() => refresh((n) => n + 1)}
+              />
+            )}
+            <UpcomingEvents key={revision} db={db} clubId={current.id} />
             {current.role !== "member" && (
               <MembershipReview
                 db={db}
