@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import { fileURLToPath } from "node:url";
 
 const required = [
   "VITE_SUPABASE_URL",
@@ -7,6 +8,8 @@ const required = [
 ];
 
 export default defineConfig({
+  envDir: fileURLToPath(new URL("../", import.meta.url)),
+  build: { outDir: "../dist", emptyOutDir: true },
   plugins: [
     {
       name: "rally-production-env",

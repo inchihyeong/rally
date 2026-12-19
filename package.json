@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "node tools/dev/server.mjs",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit -p frontend/tsconfig.json && vite build frontend",
     "test": "node tests/integration/demo.test.mjs && node tests/frontend/service-worker.test.mjs",
     "test:ui": "node tests/e2e/demo.mjs",
     "test:production": "node tests/e2e/production.mjs",

@@ -7,7 +7,7 @@ self.addEventListener("push", (e) => {
       body: data.body,
       tag: data.event,
       data,
-      icon: "/192.png",
+      icon: "/icons/192.png",
       actions: [
         { action: "yes", title: "참석" },
         { action: "late", title: "늦게 참석" },
@@ -28,7 +28,7 @@ self.addEventListener("notificationclick", (e) => {
           "[미리보기] " + option + "으로 투표했어요",
           {
             body: "실제 투표에는 반영되지 않았습니다.",
-            icon: "/192.png",
+            icon: "/icons/192.png",
             data: { preview: true },
             tag: "rally-preview",
           },
@@ -70,7 +70,7 @@ self.addEventListener("notificationclick", (e) => {
           body: ok ? d.title : "알림을 눌러 현재 응답을 확인하세요.",
           tag: d.event,
           data: { event: d.event, club: d.club },
-          icon: "/192.png",
+          icon: "/icons/192.png",
         },
       );
     })(),

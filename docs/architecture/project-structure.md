@@ -46,7 +46,7 @@ rally/
 
 ### 웹 앱
 
-4단계에서 `src`와 `public`을 `frontend` 아래로 이동하고 6단계에서 기능별로 배치한다. 아래 목표 경로의 기준은 `frontend/`다.
+[#66](https://github.com/inchihyeong/rally/issues/66)에서 HTML, Vite·TypeScript 설정, `src`, `public`을 `frontend/` 아래로 이동했다. 표의 상단 네 항목은 이동 전후 경로다. 나머지 소스 항목은 `frontend/` 기준으로 왼쪽이 현재 위치이고 오른쪽이 6단계 목표다.
 
 | 현재 경로 | 목표 경로 |
 |---|---|
@@ -62,7 +62,7 @@ rally/
 | `src/Design.tsx`, `src/design.css` | `src/design/` |
 | `src/style.css`, `src/tokens.css` | `src/shared/styles/global.css`, `src/shared/styles/tokens.css` |
 
-[운동 설정 PR #61](https://github.com/inchihyeong/rally/pull/61)의 `WorkoutSettings.tsx`와 `WorkoutFields.tsx`는 기준 커밋에 없다. 병합되면 `features/event/`에 함께 배치하고 `clubs.css`의 운동 설정 전용 스타일도 같은 기능으로 옮긴다.
+[운동 설정 PR #61](https://github.com/inchihyeong/rally/pull/61)의 `WorkoutSettings.tsx`와 `WorkoutFields.tsx`는 기준 커밋 이후 추가됐다. 6단계에서 `features/event/`에 함께 배치하고 `clubs.css`의 운동 설정 전용 스타일도 같은 기능으로 옮긴다.
 
 ### 핵심 파일 분리
 

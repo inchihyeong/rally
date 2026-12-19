@@ -8,7 +8,7 @@
 
 ## 로컬에서 보기
 
-Node.js 22.17 환경에서 확인했습니다. PowerShell에서 프로젝트 폴더를 열고 실행합니다.
+Node.js 22.17 환경에서 확인했습니다. 웹 코드는 [frontend](frontend)에 있습니다. PowerShell에서 저장소 루트를 열고 실행합니다. Vite는 루트의 환경변수를 읽고 빌드 결과를 루트의 `dist/`에 저장합니다.
 
 ```powershell
 npm.cmd ci

@@ -19,6 +19,12 @@ push.setVapidDetails(
   keys.privateKey,
 );
 const app = express();
+// Keep local files out of Vite's SPA fallback after moving the web root.
+app.use((req, res, next) => {
+  if (/^\/\.(?:keys|demo[^/]*|env[^/]*|git)(?:\/|$)/i.test(req.path))
+    return res.sendStatus(403);
+  next();
+});
 app.use(
   "/api",
   (req, res, next) => {
@@ -60,12 +66,15 @@ const rpc = async (name, args) =>
     : db.query("select rally_ack($1,$2)", [args.sent, args.expired]);
 setInterval(() => dispatch(push, rpc).catch(console.error), 60000);
 const vite = await createServer({
-  root,
+  root: join(root, "frontend"),
   server: {
     middlewareMode: true,
     watch: { ignored: ["**/.demo*/**", "**/screens/**"] },
     hmr: { host: "127.0.0.1" },
-    fs: { deny: ["**/.demo*/**", "**/.keys", "**/.env*", "**/.git/**"] },
+    fs: {
+      allow: [join(root, "frontend"), join(root, "node_modules")],
+      deny: ["**/.demo*/**", "**/.keys", "**/.env*", "**/.git/**"],
+    },
   },
 });
 app.use(vite.middlewares);

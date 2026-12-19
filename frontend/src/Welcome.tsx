@@ -249,7 +249,7 @@ export function Preview({ brand, club, event, back }: any) {
       if (!reg) throw Error();
       const settings: NotificationOptions & { actions?: any[] } = {
         body,
-        icon: "/192.png",
+        icon: "/icons/192.png",
         data: { preview: true, title },
         tag: "rally-preview",
       };
@@ -361,7 +361,7 @@ export function Preview({ brand, club, event, back }: any) {
                 aria-label="알림 열기"
               >
                 <span>
-                  <img src="/192.png" alt="" />
+                  <img src="/icons/192.png" alt="" />
                   Rally <small>지금</small>
                 </span>
                 <strong>
