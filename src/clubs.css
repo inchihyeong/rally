@@ -61,3 +61,62 @@
 .clubHome > section.card.pad {
   margin-block: 18px;
 }
+.clubHome > button.line {
+  margin-bottom: 14px;
+  color: var(--blue);
+}
+.workouts fieldset {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.workouts .spread {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.workouts .spread button {
+  flex-shrink: 0;
+}
+.workoutRow {
+  background: var(--blue-soft);
+  border-radius: 14px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+}
+.timePair,
+.weekdayPick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.weekdayPick {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.weekdayPick label {
+  position: relative;
+  cursor: pointer;
+}
+.weekdayPick input {
+  position: absolute;
+  opacity: 0;
+}
+.weekdayPick span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--blue-soft);
+}
+.weekdayPick input:checked + span {
+  background: var(--blue);
+  color: white;
+}
+.weekdayPick input:focus-visible + span {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
