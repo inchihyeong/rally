@@ -39,6 +39,12 @@ export async function checkRpcs(db, connect) {
     { id, status: "pending", name: "updated" },
   ]);
   assert.equal((await a("list_members($1)", id)).length, 2);
+  assert.equal(await b("request_join($1)", code), true);
+  assert.equal(await outsider("review_member($1,$2,true)", id, member), false);
+  assert.equal(await a("review_member($1,$2,false)", id, member), true);
+  assert.deepEqual(await b("my_memberships()"), []);
+  assert.equal(await a("review_member($1,$2,true)", id, member), false);
+  assert.equal(await b("request_join($1)", code), true);
   assert.equal(await a("review_member($1,$2,true)", id, member), true);
   assert.equal(await b("get_invite($1)", id), null);
   assert.equal(await a("leave_club($1)", id), false);

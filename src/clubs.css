@@ -57,3 +57,7 @@
   margin: 0 0 20px;
   color: var(--blue);
 }
+
+.clubHome > section.card.pad {
+  margin-block: 18px;
+}
