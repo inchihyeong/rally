@@ -4,6 +4,8 @@
 
 [유저 플로우](docs/user-flow.md)에서 활동 모임 수에 따른 홈 진입 경로와 남은 MVP 기능을 확인할 수 있습니다.
 
+[프로젝트 폴더 구조와 관리 규칙](docs/architecture/project-structure.md)에서 현재 파일의 이동 계획과 기능별 코드 배치 기준을 확인할 수 있습니다.
+
 ## 로컬에서 보기
 
 Node.js 22.17 환경에서 확인했습니다. PowerShell에서 프로젝트 폴더를 열고 실행합니다.
