@@ -1,5 +1,5 @@
 :root {
-  --hero-art: url("/volleyball.svg");
+  --hero-art: url("/images/volleyball.svg");
 }
 [data-theme="social"] {
   --hero-art: radial-gradient(

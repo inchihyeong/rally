@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import assert from "node:assert/strict";
 import { open, call } from "../../tools/demo/db.mjs";
 import fs from "node:fs";
 fs.mkdirSync("screens", { recursive: true });
@@ -24,6 +25,10 @@ try {
     await route.fulfill({ json: await call(db, op, p, demoUid || undefined) });
   });
   const base = "http://127.0.0.1:5173";
+  for (const path of ["/.keys", "/.demo-v3/PG_VERSION"]) {
+    const response = await page.request.get(base + path);
+    assert.equal(response.status(), 403, path);
+  }
   const press = (name) =>
     page.getByRole("button", { name, exact: true }).first().click();
   const capture = async (name) => {
@@ -36,6 +41,8 @@ try {
       throw Error(name + " overflow");
     await page.screenshot({ path: "screens/" + name + ".png", fullPage: true });
   };
+  await page.goto(base + "/design.html");
+  await page.getByRole("heading", { name: "디자인 시스템" }).waitFor();
   await page.goto(base + "/login");
   await page.locator(".social.google").waitFor();
   await capture("login");

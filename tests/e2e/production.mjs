@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright";
@@ -12,7 +13,12 @@ const settings = {
 };
 Object.assign(process.env, settings);
 const outDir = await mkdtemp(join(tmpdir(), "rally-production-"));
-const config = { envFile: false, logLevel: "error", build: { outDir } };
+const config = {
+  root: fileURLToPath(new URL("../../frontend/", import.meta.url)),
+  envFile: false,
+  logLevel: "error",
+  build: { outDir },
+};
 let server;
 let browser;
 try {
@@ -32,6 +38,28 @@ try {
   }
 
   await build(config);
+  const manifest = JSON.parse(
+    await readFile(join(outDir, "manifest.webmanifest"), "utf8"),
+  );
+  assert.equal(manifest.start_url, "/");
+  assert.deepEqual(
+    manifest.icons.map((icon) => icon.src),
+    ["/icons/192.png", "/icons/512.png"],
+  );
+  for (const asset of [
+    "_headers",
+    "sw.js",
+    "images/volleyball.svg",
+    "images/court.svg",
+    ...manifest.icons.map((icon) => icon.src.slice(1)),
+  ]) {
+    assert.deepEqual(
+      await readFile(join(outDir, asset)),
+      await readFile(join(config.root, "public", asset)),
+      asset,
+    );
+  }
+  console.log("PASS PWA assets and Cloudflare headers");
   server = await preview({
     ...config,
     preview: { host: "127.0.0.1", port: 0 },

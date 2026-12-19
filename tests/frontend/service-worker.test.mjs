@@ -6,7 +6,7 @@ const handlers = {},
   opened = [];
 let saved;
 let api = "/api/click";
-const workerPath = new URL("../../public/sw.js", import.meta.url);
+const workerPath = new URL("../../frontend/public/sw.js", import.meta.url);
 vm.runInNewContext(fs.readFileSync(workerPath, "utf8"), {
   self: {
     addEventListener: (name, fn) => (handlers[name] = fn),
@@ -43,6 +43,7 @@ const data = {
 };
 await trigger("push", { data: { json: () => data } });
 assert.equal(notifications[0].actions.length, 2);
+assert.equal(notifications[0].icon, "/icons/192.png");
 for (const action of ["yes", "late", ""]) {
   await trigger("notificationclick", {
     notification: { data, close() {} },
