@@ -4,7 +4,7 @@
 
 ## 무엇을 확인했나
 
-[검증 코드](../../tests/postgres/checks.mjs)는 새 로컬 클러스터에 마이그레이션을 파일명 순서로 적용한다. 테스트용 auth.users와 세션별 auth.uid()·auth.jwt() 대역을 사용하고 API 호출은 SET ROLE로 권한을 낮춘다. 관리자 연결은 초기 자료 준비, 검증용 상태 변경, 잠금과 결과 확인에 사용한다.
+[검증 코드](../../tests/backend/postgres/checks.mjs)는 새 로컬 클러스터에 마이그레이션을 파일명 순서로 적용한다. 테스트용 auth.users와 세션별 auth.uid()·auth.jwt() 대역을 사용하고 API 호출은 SET ROLE로 권한을 낮춘다. 관리자 연결은 초기 자료 준비, 검증용 상태 변경, 잠금과 결과 확인에 사용한다.
 
 | 시험 | 로컬 결과 |
 |---|---|
@@ -36,12 +36,12 @@ Windows에서 한글 설치 경로로 인해 initdb가 실행되지 않으면 �
 ```powershell
 $deps = Join-Path $env:TEMP 'rally-test-31'
 New-Item -ItemType Directory -Path $deps -Force | Out-Null
-Copy-Item -Path tests/postgres/package*.json -Destination $deps
+Copy-Item -Path tests/backend/postgres/package*.json -Destination $deps
 npm ci --prefix $deps --ignore-scripts --no-audit --no-fund
 npm run test:postgres -- "$deps"
 ```
 
-영문 경로에서는 npm ci --prefix tests/postgres 후 npm run test:postgres를 실행할 수 있다. [실행기](../../tests/postgres/run.mjs)는 루프백 임시 포트와 무작위 암호를 사용하고 종료 시 테스트 DB를 정리한다.
+영문 경로에서는 npm ci --prefix tests/backend/postgres 후 npm run test:postgres를 실행할 수 있다. [실행기](../../tests/backend/postgres/run.mjs)는 루프백 임시 포트와 무작위 암호를 사용하고 종료 시 테스트 DB를 정리한다.
 
 ## 범위와 남은 검증
 

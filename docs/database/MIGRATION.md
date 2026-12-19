@@ -7,7 +7,7 @@
 | 위치 | 대상 | 실행 경로 |
 |---|---|---|
 | [demo](../../supabase/demo) | 기존 한국어 상태값 기반 13개 테이블 | db.mjs에서 체험판과 기존 테스트에만 사용 |
-| [migrations](../../supabase/migrations/20261216000100_mvp.sql) | 신규 [ERD v1.2](ERD.md) 9개 테이블 | test-migration.mjs에서 파일명 오름차순으로 한 트랜잭션에 실행 |
+| [migrations](../../supabase/migrations/20261216000100_mvp.sql) | 신규 [ERD v1.2](ERD.md) 9개 테이블 | tests/backend/migration.test.mjs에서 파일명 오름차순으로 한 트랜잭션에 실행 |
 
 두 경로를 같은 DB에 실행하지 않는다. 기존 DB의 데이터 변환이나 운영 배포 스크립트는 포함하지 않는다. 같은 스키마·역할·함수가 이미 있으면 설치를 중단한다. 기존 구성을 자동으로 덮어쓰지 않는다.
 

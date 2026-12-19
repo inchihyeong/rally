@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { open, call, owner } from "./db.mjs";
+import { open, call, owner } from "../../db.mjs";
 import { PGlite } from "@electric-sql/pglite";
-import { dispatch } from "./supabase/functions/_shared/dispatch.mjs";
+import { dispatch } from "../../supabase/functions/_shared/dispatch.mjs";
 const db = await open();
 const query = async (sql, args = []) => (await db.query(sql, args)).rows;
 const load = await call(db, "load");

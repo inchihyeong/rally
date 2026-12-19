@@ -49,6 +49,6 @@ days의 키는 ISO 요일(월 1~일 7), 시각은 서울 기준이다. days_befo
 
 ## 검증 및 적용 순서
 
-[로컬 PostgreSQL 실행법](INTEGRITY.md)에 따라 npm run test:postgres를 실행한다. [통합 시험](../../tests/postgres/rpcs.mjs)은 독립 연결에서 회원·일정·반복 생성·푸시 흐름을 확인한다. npm run test:migration으로 설치 실패 시 롤백과 복원 후 재적용을 확인한다.
+[로컬 PostgreSQL 실행법](INTEGRITY.md)에 따라 npm run test:postgres를 실행한다. [통합 시험](../../tests/backend/postgres/rpcs.mjs)은 독립 연결에서 회원·일정·반복 생성·푸시 흐름을 확인한다. npm run test:migration으로 설치 실패 시 롤백과 복원 후 재적용을 확인한다.
 
 운영 적용 전 별도 승인과 백업을 확인한다. DB 적용과 권한 검증 후에 서비스 워커와 발송 함수를 배포한다. 실계정 PostgREST와 실기기 수신을 검증한 뒤에만 스케줄을 켠다. 오류 시 스케줄을 중지하고 변경된 클라이언트와 발송기를 이전 버전으로 복구한다. 커밋된 데이터 보정은 후속 마이그레이션으로 처리한다.
