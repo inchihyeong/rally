@@ -50,5 +50,5 @@ rally 스키마 전체에 RLS를 켜고 일반 역할의 직접 접근을 막는
 4. 서비스 워커는 알림 본문에 일정 링크를 연결한다. 버튼 클릭 시 공개 rally_click에 기기와 회차에 묶인 무작위 UUID를 보낸다. 일반 웹 투표는 로그인과 모임 승인이 필요하다. 알림 응답은 토큰 소지자를 해당 기기 사용자로 본다. 기존 투표가 있으면 덮어쓰지 않는다. 성공하면 토큰을 교체한다.
 5. 실패하면 알림에서 결과 확인을 요청한다. 알림을 끄거나 앱에서 정상 로그아웃하면 해당 구독과 토큰이 삭제된다. 브라우저 저장소 삭제만으로 서버 구독이 즉시 해제되지는 않는다.
 
-설정 파일은 frontend/public/sw.js, frontend/src/api.ts, supabase/functions, supabase/migrations에 있다. 운영 키, 구독 데이터, 티켓, 좌표를 진단 로그에 남기지 않는다.
+설정 파일은 frontend/public/sw.js, frontend/src/api.ts, backend/supabase/functions, backend/supabase/migrations에 있다. 운영 키, 구독 데이터, 티켓, 좌표를 진단 로그에 남기지 않는다.
 

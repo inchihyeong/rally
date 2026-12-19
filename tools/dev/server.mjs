@@ -1,7 +1,7 @@
 import express from "express";
 import { createServer } from "vite";
 import { open, call } from "../demo/db.mjs";
-import { dispatch } from "../../supabase/functions/_shared/dispatch.mjs";
+import { dispatch } from "../../backend/supabase/functions/_shared/dispatch.mjs";
 import * as push from "web-push";
 import fs from "node:fs";
 import { join } from "node:path";

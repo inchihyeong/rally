@@ -77,9 +77,9 @@ rally/
 
 ### 서버·운영·개발 도구
 
-[#65](https://github.com/inchihyeong/rally/issues/65)에서 개발 서버와 체험 DB를 이동했다. 아래 두 tools 항목은 오른쪽 경로를 사용한다. 루트에서 `npm run dev`를 실행하면 [개발 서버](../../tools/dev/server.mjs)가 루트의 `.demo-v3`와 `.keys`를 사용한다. [체험 DB 모듈](../../tools/demo/db.mjs)은 새 DB에만 [체험 SQL](../../tools/demo/migrations)을 파일명 순서대로 적용한다.
+[#65](https://github.com/inchihyeong/rally/issues/65)에서 개발 서버와 체험 DB를 이동했다. 아래 표의 모든 항목은 오른쪽 경로를 사용한다. 루트에서 `npm run dev`를 실행하면 [개발 서버](../../tools/dev/server.mjs)가 루트의 `.demo-v3`와 `.keys`를 사용한다. [체험 DB 모듈](../../tools/demo/db.mjs)은 새 DB에만 [체험 SQL](../../tools/demo/migrations)을 파일명 순서대로 적용한다.
 
-| 현재 경로 | 목표 경로 | 지킬 사항 |
+| 이전 경로 | 현재 경로 | 지킬 사항 |
 |---|---|---|
 | `supabase/migrations/` | `backend/supabase/migrations/` | 적용된 SQL의 이름·순서·내용 유지. 스키마 변경은 새 마이그레이션으로 관리 |
 | `supabase/functions/` | `backend/supabase/functions/` | `remind/index.ts`와 `_shared/dispatch.mjs`의 상대 경로 유지 |
@@ -87,7 +87,7 @@ rally/
 | `dev.mjs` | `tools/dev/server.mjs` | Express, Vite, 공유 발송 모듈 경로 확인 |
 | `db.mjs`, `supabase/demo/` | `tools/demo/db.mjs`, `tools/demo/migrations/` | 체험 전용 SQL만 읽고 기존 로컬 DB 보존 |
 
-Supabase CLI는 이동 후 `backend/`를 작업 기준으로 검증한다. 기존 미추적 `supabase/.gitignore`, `README.md`, `config.jsonc`와 로컬 연결 정보는 용도를 먼저 확인한다. 경로 정리 과정에서 운영 프로젝트 재연결, SQL 실행, 함수 배포를 수행하지 않는다.
+[#67](https://github.com/inchihyeong/rally/issues/67)에서 백엔드와 예약 작업을 분리했다. Supabase CLI는 저장소 루트에서 `--workdir backend`를 지정한다. [운영 절차](../operations.md)에 로컬 설정 검증과 배포 명령을 구분해 두었다. 기존 루트의 미추적 설정과 연결 정보는 유지하고 새 위치의 `.temp/`와 `.branches/`는 Git에서 제외한다.
 
 ### 테스트와 문서
 

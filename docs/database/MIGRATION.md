@@ -7,17 +7,17 @@
 | 위치 | 대상 | 실행 경로 |
 |---|---|---|
 | [demo](../../tools/demo/migrations) | 기존 한국어 상태값 기반 13개 테이블 | tools/demo/db.mjs에서 체험판과 기존 테스트에만 사용 |
-| [migrations](../../supabase/migrations/20261216000100_mvp.sql) | 신규 [ERD v1.2](ERD.md) 9개 테이블 | tests/backend/migration.test.mjs에서 파일명 오름차순으로 한 트랜잭션에 실행 |
+| [migrations](../../backend/supabase/migrations/20261216000100_mvp.sql) | 신규 [ERD v1.2](ERD.md) 9개 테이블 | tests/backend/migration.test.mjs에서 파일명 오름차순으로 한 트랜잭션에 실행 |
 
 두 경로를 같은 DB에 실행하지 않는다. 기존 DB의 데이터 변환이나 운영 배포 스크립트는 포함하지 않는다. 같은 스키마·역할·함수가 이미 있으면 설치를 중단한다. 기존 구성을 자동으로 덮어쓰지 않는다.
 
 ## #31 후속 검증
 
-초기 SQL 다음에 [회원 상태 변경과 회장 무결성](../../supabase/migrations/20261216000200_membership_integrity.sql)을 적용한다. [독립 PostgreSQL 세션 검증 기록](INTEGRITY.md)에서 로컬 결과와 미검증 범위를 확인한다.
+초기 SQL 다음에 [회원 상태 변경과 회장 무결성](../../backend/supabase/migrations/20261216000200_membership_integrity.sql)을 적용한다. [독립 PostgreSQL 세션 검증 기록](INTEGRITY.md)에서 로컬 결과와 미검증 범위를 확인한다.
 
 ## #38 가입 후 내 모임
 
-프론트 배포 전에 [내 모임 조회](../../supabase/migrations/20261216000400_my_clubs.sql)를 적용한다.
+프론트 배포 전에 [내 모임 조회](../../backend/supabase/migrations/20261216000400_my_clubs.sql)를 적용한다.
 인증 사용자가 인자 없이 호출하는 `public.my_clubs()`는 본인이 활동 중인
 모임의 `id, name, description, role`을 생성일 역순으로 반환한다. 결과가 없으면
 빈 배열을 반환한다. 가입 대기, 정지, 탈퇴한 모임과 초대 코드는 제외한다.

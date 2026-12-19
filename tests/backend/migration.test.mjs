@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 
 const db = new PGlite();
-const dir = new URL("../../supabase/migrations/", import.meta.url);
+const dir = new URL("../../backend/supabase/migrations/", import.meta.url);
 const files = fs
   .readdirSync(dir)
   .filter((f) => f.endsWith(".sql"))

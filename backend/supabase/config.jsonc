@@ -1,0 +1,6 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "supabase",
+  "api": { "schemas": ["public", "graphql_public"] },
+  "db": { "major_version": 17 },
+}
