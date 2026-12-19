@@ -20,10 +20,10 @@ import {
   Timer,
 } from "lucide-react";
 import "@fontsource-variable/pretendard/dynamic-subset.css";
-import "./style.css";
-import { Welcome, Preview } from "./Welcome";
-import { LinkDestination, pendingLink } from "./LinkDestination";
-import { ClubHome } from "./ClubHome";
+import "./shared/styles/global.css";
+import { Welcome, Preview } from "./features/auth/Welcome";
+import { LinkDestination, pendingLink } from "./app/LinkDestination";
+import { ClubHome } from "./features/club/ClubHome";
 import { api, db, subscription, enable } from "./api";
 const kst = () => new Date(Date.now() + 32400000).toISOString().slice(0, 19);
 const date = (s: string) => s.slice(0, 10),

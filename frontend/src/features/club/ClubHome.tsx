@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ChevronRight, Plus, Users, X } from "lucide-react";
-import { brand } from "./ui";
-import { UpcomingEvents } from "./UpcomingEvents";
-import { MyRequests, MembershipReview } from "./Membership";
-import { WorkoutSettings } from "./WorkoutSettings";
+import { brand } from "../../ui";
+import { UpcomingEvents } from "../event/UpcomingEvents";
+import { MyRequests, MembershipReview } from "../member/Membership";
+import { WorkoutSettings } from "../event/WorkoutSettings";
 import "./clubs.css";
 
 const roles = { owner: "회장", manager: "운영진", member: "회원" };

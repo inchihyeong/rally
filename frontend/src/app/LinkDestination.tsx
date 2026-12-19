@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { brand } from "./ui";
-import { scheduleTime } from "./UpcomingEvents";
-import { JoinRequest } from "./Membership";
-import "./clubs.css";
+import { brand } from "../ui";
+import { scheduleTime } from "../features/event/UpcomingEvents";
+import { JoinRequest } from "../features/member/Membership";
+import "../features/club/clubs.css";
 
 function destination(query: URLSearchParams) {
   for (const kind of ["invite", "event"] as const) {

@@ -12,7 +12,7 @@
 
 MVP 기본 배경은 [배구 일러스트](../frontend/public/images/volleyball.svg)다. 홈과 로그인은 `--hero-art`를 공유한다. 가이드의 모임 테마에서 배구와 일반 모임을 비교할 수 있다. 일반 모임은 종목을 드러내지 않는 동심원 그래픽을 쓴다.
 
-축구·야구 등 새 테마는 [tokens.css](../frontend/src/tokens.css)에 `[data-theme="soccer"]`처럼 선택자를 추가하고 배경 이미지 한 장을 지정한다. 680×230 기준 왼쪽은 텍스트 공간으로 남기고 오른쪽 중앙에 주제를 둔다. 320px에서 제목과 공유 버튼이 겹치지 않는지 확인한다. 테마 선택은 가이드 전용이며 사용자 설정으로 저장하지 않는다.
+축구·야구 등 새 테마는 [tokens.css](../frontend/src/shared/styles/tokens.css)에 `[data-theme="soccer"]`처럼 선택자를 추가하고 배경 이미지 한 장을 지정한다. 680×230 기준 왼쪽은 텍스트 공간으로 남기고 오른쪽 중앙에 주제를 둔다. 320px에서 제목과 공유 버튼이 겹치지 않는지 확인한다. 테마 선택은 가이드 전용이며 사용자 설정으로 저장하지 않는다.
 
 ## 모바일 MVP · 로컬 검증판
 
@@ -46,7 +46,7 @@ MVP 기본 배경은 [배구 일러스트](../frontend/public/images/volleyball.
 
 | 요소 | 사용법 |
 |---|---|
-| 색 | [tokens.css](../frontend/src/tokens.css)의 blue, danger, pending, unanswered를 버튼과 집계에 함께 사용한다. 소셜 로그인 고유 색은 유지한다. |
+| 색 | [tokens.css](../frontend/src/shared/styles/tokens.css)의 blue, danger, pending, unanswered를 버튼과 집계에 함께 사용한다. 소셜 로그인 고유 색은 유지한다. |
 | 글꼴 | Pretendard Variable. 운동 제목 32px, 섹션 20px, 본문 15px를 기본으로 작은 화면에 맞춰 조정한다. |
 | 간격 | 4px 단위로 8·12·16·24px을 사용한다. 기본 모서리는 버튼 12px, 카드 20px다. |
 | 동작 | 주요 버튼은 최소 높이 44px로 두고 키보드 포커스를 표시한다. 동작 줄이기 환경에서는 버튼 전환 효과를 끈다. |
