@@ -91,6 +91,26 @@ try {
     const rpc = new URL(request.url()).pathname.split("/").pop();
     calls.push(rpc);
     if (rpc === "rally_registered") return route.fulfill({ json: registered });
+    if (rpc === "preview_invite") {
+      return route.fulfill({
+        json:
+          request.postDataJSON().p_code === "test" ? "초대 테스트 모임" : null,
+      });
+    }
+    if (rpc === "get_poll") {
+      return route.fulfill({
+        json:
+          request.postDataJSON().p_event === "e"
+            ? {
+                title: "링크 운동",
+                start_at: "2030-01-04T10:00:00Z",
+                vote_deadline_at: "2030-01-04T09:00:00Z",
+                capacity: 12,
+                is_cancelled: false,
+              }
+            : null,
+      });
+    }
     if (rpc === "my_clubs") return route.fulfill({ json: clubs });
     if (rpc === "list_venues")
       return route.fulfill({ json: [{ id: "v", name: "서울 체육관" }] });
@@ -134,9 +154,14 @@ try {
     }
     return route.fulfill({ status: 404 });
   });
-  await page.goto(origin + "?invite=test");
+  await page.goto(origin + "?code=callback");
   await page.locator("input[autocomplete=nickname]").fill(" 테스트 ");
   await page.getByRole("button", { name: "가입 완료" }).click();
+  await page.setViewportSize({ width: 390, height: 660 });
+  await page.getByText("초대 테스트 모임").waitFor();
+  await page.screenshot({ path: "screens/return-invite.png" });
+  assert.equal(page.url(), origin);
+  await page.getByText("내 모임 보기").click();
   const logout = page.getByRole("button", { name: "로그아웃" });
   await page.getByText("아직 활동 중인 모임이 없어요").waitFor();
   await page.getByRole("button", { name: "모임 만들기" }).click();
@@ -155,11 +180,13 @@ try {
   await home.waitFor();
   assert.equal(
     await page.evaluate(() => sessionStorage.rallyReturn),
-    "?invite=test",
+    undefined,
   );
-  assert.deepEqual(calls.slice(0, 4), [
+  assert.deepEqual(calls.slice(0, 6), [
     "rally_registered",
     "save_profile",
+    "preview_invite",
+    "rally_registered",
     "my_clubs",
     "create_club",
   ]);
@@ -191,10 +218,25 @@ try {
   await home.waitFor();
   await logout.click();
   await page.locator(".social.google").waitFor();
+  await page.goto(origin + "?event=e&extra=ignore");
+  await page.locator(".social.google").waitFor();
+  assert.equal(
+    await page.evaluate(() => sessionStorage.rallyReturn),
+    "event=e",
+  );
   await page.evaluate((value) => {
     localStorage.setItem("sb-rally-auth-token", JSON.stringify(value));
   }, session);
   await page.goto(origin);
+
+  await page.getByText("링크 운동").waitFor();
+  await page.getByText(/12명/).waitFor();
+  await page.screenshot({ path: "screens/return-event.png" });
+  await page.goto(origin + "?event=missing");
+  await page.getByText(/접근 권한이 없어요/).waitFor();
+  await page.goto(origin + "?invite=expired");
+  await page.getByText(/유효하지 않은 초대/).waitFor();
+  await page.reload();
   await logout.waitFor();
   await page.evaluate(() => {
     navigator.serviceWorker.getRegistration = async () => ({

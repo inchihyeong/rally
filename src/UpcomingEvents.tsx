@@ -10,7 +10,7 @@ type Workout = {
   is_cancelled: boolean;
 };
 
-const scheduleTime = new Intl.DateTimeFormat("ko-KR", {
+export const scheduleTime = new Intl.DateTimeFormat("ko-KR", {
   timeZone: "Asia/Seoul",
   month: "long",
   day: "numeric",
