@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { open, call, owner } from "../../tools/demo/db.mjs";
 import { PGlite } from "@electric-sql/pglite";
-import { dispatch } from "../../supabase/functions/_shared/dispatch.mjs";
+import { dispatch } from "../../backend/supabase/functions/_shared/dispatch.mjs";
 const db = await open();
 const query = async (sql, args = []) => (await db.query(sql, args)).rows;
 const load = await call(db, "load");
@@ -63,10 +63,14 @@ const spec = {
 };
 const created = await run("schedule", spec);
 const { id } = created.events.find((e) => e.title === "연습");
-assert.ok((await query(
-  "select deadline=start_at-interval '30 minutes' as ok from rally.events where id=$1",
-  [id],
-))[0].ok);
+assert.ok(
+  (
+    await query(
+      "select deadline=start_at-interval '30 minutes' as ok from rally.events where id=$1",
+      [id],
+    )
+  )[0].ok,
+);
 await run("vote", { id, answer: "참석" });
 await assert.rejects(run("vote", { id, answer: "참석" }, member));
 await assert.rejects(run("vote", { id, answer: "불참" }));
@@ -93,7 +97,9 @@ const monthly = await run("schedule", {
   repeat: "monthly",
   title: "정모",
 });
-assert.ok(monthly.events.every((e) => e.title !== "정모" || e.deadline === e.start_at));
+assert.ok(
+  monthly.events.every((e) => e.title !== "정모" || e.deadline === e.start_at),
+);
 assert.ok(monthly.events.filter((e) => e.title === "정모").length >= 2);
 console.log(
   "PASS approval, removal, recurrence, capacity, changes, cancellation, attendance",

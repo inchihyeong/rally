@@ -6,6 +6,8 @@
 
 [프로젝트 폴더 구조와 관리 규칙](docs/architecture/project-structure.md)에서 현재 파일의 이동 계획과 기능별 코드 배치 기준을 확인할 수 있습니다.
 
+서비스 DB와 Edge Functions는 [backend/supabase](backend/supabase), 예약 발송 설정은 [infra/supabase](infra/supabase)에 있습니다. 저장소 루트에서 Supabase CLI를 사용할 때는 [운영 절차](docs/operations.md)에 따라 `--workdir backend`를 지정합니다.
+
 ## 로컬에서 보기
 
 Node.js 22.17 환경에서 확인했습니다. 웹 코드는 [frontend](frontend)에 있습니다. PowerShell에서 저장소 루트를 열고 실행합니다. Vite는 루트의 환경변수를 읽고 빌드 결과를 루트의 `dist/`에 저장합니다.

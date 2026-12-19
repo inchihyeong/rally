@@ -1,6 +1,14 @@
 # 배포와 운영 절차
 
-현재 로컬 체험판만 실행했다. 기존 데이터가 없는 새 Supabase 프로젝트와 Cloudflare Pages의 HTTPS 주소를 기준으로 작성했다. 운영 계정과 외부 비용은 자동으로 생성되지 않는다.
+## Supabase CLI 작업 위치
+
+저장소 루트에서 `--workdir backend`를 지정한다. CLI는 이 디렉터리 아래의 [설정](../backend/supabase/config.jsonc), [마이그레이션](../backend/supabase/migrations), [함수](../backend/supabase/functions)를 사용한다. 다음 명령은 로컬 설정만 검사한다.
+
+```powershell
+npx supabase@3.6.0 config validate --workdir backend
+```
+
+기존 루트의 `supabase/.temp/` 연결 정보는 새 위치로 복사하지 않는다. 설정 검증은 운영 연결이나 배포를 확인하지 않는다. 운영 작업 전 대상 프로젝트와 이미 적용한 이력을 확인한다. 경로 변경만으로 재연결하거나 기존 마이그레이션을 다시 실행하지 않는다.
 
 ## 1. 데이터베이스와 로그인
 
@@ -35,11 +43,11 @@ node --input-type=module -e "import {generateVAPIDKeys} from 'web-push';import {
 서비스 역할 키와 VAPID 비밀 키는 VITE 변수에 넣지 않는다. Edge 런타임의 SUPABASE_URL과 SUPABASE_SERVICE_ROLE_KEY가 제공되는지 확인한다. Supabase CLI에서 대상 프로젝트를 명시해 배포한다.
 
 ```powershell
-npx supabase login
-npx supabase functions deploy remind --project-ref YOUR_PROJECT_REF --no-verify-jwt
+npx supabase@3.6.0 login
+npx supabase@3.6.0 functions deploy remind --workdir backend --remote=YOUR_PROJECT_REF --no-verify-jwt
 ```
 
-함수가 x-cron-secret을 직접 검증한다. 이 헤더 없이 호출했을 때 403이 나오는지 확인한다. pg_cron, pg_net 확장을 켜고 Vault 설정 후 [cron.sql](../supabase/cron.sql)을 실행한다. cron.job_run_details에서 실행 기록, net._http_response에서 함수의 HTTP 응답을 함께 확인한다. 스케줄러 호출이 성공해도 실제 기기에 도착했다는 의미는 아니다.
+함수가 x-cron-secret을 직접 검증한다. 이 헤더 없이 호출했을 때 403이 나오는지 확인한다. pg_cron, pg_net 확장을 켜고 Vault 설정 후 [cron.sql](../infra/supabase/cron.sql)을 실행한다. cron.job_run_details에서 실행 기록, net._http_response에서 함수의 HTTP 응답을 함께 확인한다. 스케줄러 호출이 성공해도 실제 기기에 도착했다는 의미는 아니다.
 
 ## 3. 웹 배포
 
@@ -54,14 +62,14 @@ npx supabase functions deploy remind --project-ref YOUR_PROJECT_REF --no-verify-
 |---|---|
 | 알림 없음 | 로그인한 기기의 종 메뉴, 브라우저 권한, 절전 설정, 미응답 여부, 한국 시각, 구독 키 일치, Cron 응답 순으로 확인한다. 막히면 투표 링크를 공유한다. |
 | 알림에서 응답 불가 | 앱에서 기존 응답, 마감, 정원, 취소 및 멤버십을 확인한다. 링크로 본인이 다시 선택한다. |
-| 잘못된 일정 반복 | 개별 일정 수정 또는 반복 종료 후 새로 등록한다. 반복 종료는 해당 규칙의 예정 회차를 모두 취소한다. 이미 발송된 알림은 회수되지 않는다. |
-| 전체 발송 중지 | 아래 SQL로 작업을 중지한다. 원인 해결 후 cron.sql을 다시 실행한다. 중지 기간에는 반복 일정 확장도 멈춘다. |
+| 잘못된 일정 반복 | 반복을 수정하거나 중지한다. 이미 생성된 회차는 유지되므로 필요한 회차를 개별 수정하거나 취소한다. 이미 발송된 알림은 회수되지 않는다. |
+| 전체 발송 중지 | 아래 SQL로 작업을 중지한다. 원인 해결 후 [예약 발송 SQL](../infra/supabase/cron.sql)을 다시 실행한다. 이 작업은 remind 함수만 호출한다. 반복 일정 생성은 별도 작업이다. |
 | 잘못된 납부 처리 | 회비 상세에서 누적액과 할인액을 정정한다. 별도 장부 수입을 추가하지 않는다. |
 | 웹 배포 오류 | 직전 Pages 배포로 복귀한다. DB는 새 마이그레이션으로 보정한다. 운영 DB에 초기화 SQL을 재실행하지 않는다. |
 
 ```sql
 select cron.unschedule('rally-reminders');
-select done, count(*) from rally.deliveries group by done;
+select status, count(*) from rally.deliveries group by status;
 select count(*) from rally.devices;
 ```
 
