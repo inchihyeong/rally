@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { brand } from "./ui";
 import { scheduleTime } from "./UpcomingEvents";
+import { JoinRequest } from "./Membership";
 import "./clubs.css";
 
 function destination(query: URLSearchParams) {
@@ -91,7 +92,7 @@ export function LinkDestination({
         ) : name ? (
           <>
             <h2>{name}</h2>
-            <p>가입 신청 기능은 준비 중이에요.</p>
+            <JoinRequest db={db} code={value} />
           </>
         ) : poll ? (
           <>

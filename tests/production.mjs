@@ -86,11 +86,36 @@ try {
   let registered = false;
   const clubs = [];
   const calls = [];
+  const decisions = [];
+  let applied = false;
   await page.route("https://rally.invalid/rest/v1/rpc/**", (route) => {
     const request = route.request();
     const rpc = new URL(request.url()).pathname.split("/").pop();
     calls.push(rpc);
     if (rpc === "rally_registered") return route.fulfill({ json: registered });
+    if (rpc === "get_invite") return route.fulfill({ json: "test" });
+    if (rpc === "request_join") {
+      applied = request.postDataJSON().p_code === "test";
+      return route.fulfill({ json: applied });
+    }
+    if (rpc === "my_memberships")
+      return route.fulfill({
+        json: applied
+          ? [{ id: "3", name: "초대 테스트 모임", status: "pending" }]
+          : [],
+      });
+    if (rpc === "list_members")
+      return route.fulfill({
+        json: [
+          { id: "a", name: "신청자 가", status: "pending" },
+          { id: "b", name: "신청자 나", status: "pending" },
+          { id: "c", name: "활동 회원", status: "active" },
+        ],
+      });
+    if (rpc === "review_member") {
+      decisions.push(request.postDataJSON());
+      return route.fulfill({ json: true });
+    }
     if (rpc === "preview_invite") {
       return route.fulfill({
         json:
@@ -161,8 +186,11 @@ try {
   await page.getByText("초대 테스트 모임").waitFor();
   await page.screenshot({ path: "screens/return-invite.png" });
   assert.equal(page.url(), origin);
+  await page.getByRole("button", { name: "가입 신청", exact: true }).click();
+  await page.getByText(/승인 대기 중/).waitFor();
   await page.getByText("내 모임 보기").click();
   const logout = page.getByRole("button", { name: "로그아웃" });
+  await page.getByText("승인 대기", { exact: true }).waitFor();
   await page.getByText("아직 활동 중인 모임이 없어요").waitFor();
   await page.getByRole("button", { name: "모임 만들기" }).click();
   const submit = page.getByRole("button", { name: "만들기", exact: true });
@@ -182,12 +210,14 @@ try {
     await page.evaluate(() => sessionStorage.rallyReturn),
     undefined,
   );
-  assert.deepEqual(calls.slice(0, 6), [
+  assert.deepEqual(calls.slice(0, 8), [
     "rally_registered",
     "save_profile",
     "preview_invite",
+    "request_join",
     "rally_registered",
     "my_clubs",
+    "my_memberships",
     "create_club",
   ]);
   await page.getByRole("button", { name: "모임 정보" }).click();
@@ -197,6 +227,39 @@ try {
   await detail.getByText("회장").waitFor();
   await detail.getByRole("button", { name: "모임 홈으로 돌아가기" }).click();
   await detail.waitFor({ state: "hidden" });
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (url) => {
+          window.copied = url;
+        },
+      },
+    }),
+  );
+  await page.getByText("초대 링크 복사").click();
+  await page.getByText("초대 링크를 복사했어요.").waitFor();
+  assert.equal(
+    await page.evaluate(() => window.copied),
+    origin + "?invite=test",
+  );
+  await page.getByRole("button", { name: "가입 신청 확인" }).click();
+  await page.getByText("신청자 가").waitFor();
+  assert.equal(await page.getByText("활동 회원").count(), 0);
+  await page.screenshot({ path: "screens/review.png", fullPage: true });
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "거절", exact: true }).first().click();
+  await page.getByText(/거절했어요/).waitFor();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "승인", exact: true }).click();
+  await page.getByText("대기 중인 신청이 없어요.").waitFor();
+  assert.deepEqual(decisions, [
+    { p_club: "1", p_user: "a", p_approve: false },
+    { p_club: "1", p_user: "b", p_approve: true },
+  ]);
+  clubs[0].role = "manager";
+  await page.reload();
+  await page.getByText("가입 신청 확인").waitFor();
+  assert.equal(await page.getByText("초대 링크 복사").count(), 0);
   const switchClub = page.getByRole("button", { name: "모임 전환" });
   await switchClub.click();
   await page.getByRole("button", { name: "저녁 배구 모임" }).waitFor();
@@ -211,6 +274,7 @@ try {
   await page.getByText("금요일 정기 운동").waitFor();
   await page.reload();
   await page.getByText("서울 체육관").waitFor();
+  assert.equal(await page.getByText("가입 관리").count(), 0);
   clubs.pop();
   await page.reload();
   await page.getByText(/해당 모임에 접근/).waitFor();

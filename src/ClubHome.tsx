@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { ChevronRight, Plus, Users, X } from "lucide-react";
 import { brand } from "./ui";
 import { UpcomingEvents } from "./UpcomingEvents";
+import { MyRequests, MembershipReview } from "./Membership";
 import "./clubs.css";
 
 const roles = { owner: "회장", manager: "운영진", member: "회원" };
@@ -121,6 +122,13 @@ export function ClubHome({ db }: { db: SupabaseClient }) {
               </button>
             </div>
             <UpcomingEvents db={db} clubId={current.id} />
+            {current.role !== "member" && (
+              <MembershipReview
+                db={db}
+                club={current.id}
+                owner={current.role === "owner"}
+              />
+            )}
             {showInfo && (
               <ClubDetail
                 db={db}
@@ -160,6 +168,7 @@ export function ClubHome({ db }: { db: SupabaseClient }) {
             {!clubs && !failure && (
               <p role="status">모임을 불러오는 중입니다</p>
             )}
+            {clubs && <MyRequests db={db} />}
             {clubs?.length === 0 && (
               <section className="card clubEmpty">
                 <Users size={36} />
